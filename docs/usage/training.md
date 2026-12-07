@@ -56,11 +56,12 @@ The fraction of data used for validation is controlled by `validation/training_s
 
 ## DeePMD-kit training
 
-`"deepmd_model_version"` selects the DeePMD-kit version to use, given as text (*e.g.* `"2.1"`; supported versions are `2.0`–`3.0`, anything else aborts). If you leave it out, ArcaNN picks the highest version for which it finds a `dptrain_VERSION.json` file in `user_files/`. The DeePMD-kit training itself is configured through `"start_lr"`, `"stop_lr"`, `"decay_rate"`, `"decay_steps"`, `"decay_steps_fixed"`, `"numb_steps"` (the number of training steps), and `"numb_test"`.
-
-For `"mean_s_per_step"`, you normally never need to set it: the `0.10` s/step default is only used for the very first training (`000-training`); every later iteration measures the real per-step time from the previous training run and uses that instead.
+`"deepmd_model_version"` selects the DeePMD-kit version to use, given as text (*e.g.* `"2.1"`; supported versions are `2.0`–`3.1`, anything else aborts). If you leave it out, ArcaNN picks the highest version for which it finds a `dptrain_VERSION.json` file in `user_files/`. The DeePMD-kit training itself is configured through `"start_lr"`, `"stop_lr"`, `"decay_rate"`, `"decay_steps"`, `"decay_steps_fixed"`, `"numb_steps"` (the number of training steps), and `"numb_test"`. Note that for DeepMD versions greater than 3.0, only the PyTorch implementation (--dp) is supported (you're expected to use `dp --pt train`, `dp --pt compress` etc..).
 
 At the end of the step, the `increment` phase saves the current NNPs into the `$WORK_DIR/NNP` folder as graph files named `graph_[nnp_count]_XXX[_compressed].pb`. Also note that the `clean` phase currently only removes DeePMD-kit artifacts (`.pb` files and related temporary files) — see [Notes](#notes) below.
+
+### DeePMD-kit DPA4 foundation model finetuning
+Starting with version 3.1, the new DPA4 foundation models from DeePMD-kit can be finetuned. It is possible to perform iterative fine-tuning (i.e. combined with active learning) using ArcaNN. To do this, a few modifications must be made during the training phase. To specify finetuning, you need to edit the `job_training_deepmd_slurm` file to include at least `dp --pt train ${DeepMD_IN_FILE} --finetune ${DeepMD_FOUNDATION_FILE}`. A job file example is given in `examples/user_files/job_training_deepmd_slurm`.
 
 ### DeePMD-kit template placeholders
 
@@ -74,6 +75,8 @@ Every `_R_` placeholder below is filled in automatically (by `prepare`, `freeze`
 | `_R_DEEPMD_INPUT_FILE_` | Always `training.json`. |
 | `_R_DEEPMD_LOG_FILE_` | Always `training.log`. |
 | `_R_DEEPMD_OUTPUT_FILE_` | Always `training.out`. |
+| `_R_DEEPMD_FONDATION_FILE_` | `dpa4_foundation.pt`. |
+
 
 #### `freeze` (`job_deepmd_freeze_ARCHTYPE_myHPCkeyword.sh`)
 
@@ -99,13 +102,16 @@ Every `_R_` placeholder below is filled in automatically (by `prepare`, `freeze`
 
 **Note on the phases for MACE:** the sequence of phases is the same as for DeePMD-kit, but two of them behave differently: the `freeze` phase does nothing for MACE (these models do not need freezing — you still run it, and ArcaNN reports that no job was launched; note that on the *first* run of `freeze` for a MACE model you may still be prompted to confirm before it marks the phase done, even though no job is actually submitted), and the `compress` phase prepares the LAMMPS-ready MACE model file(s) rather than compressing a DeePMD-kit graph — this requires the `.in` LAMMPS input templates to already be present in `user_files/` so ArcaNN can detect which `pair_style` to produce files for; if none are found, `compress` (and `check_compress`) aborts with an error.
 
-`"mace_model_version"` selects the MACE version to use (*e.g.* `"0.3.14"`, which must match a `mace_MACEVERSION.yml`/`.yaml` file in `user_files/`; supported versions are `0.3.x`, anything `>= 0.4.0` or `< 0.3.0` aborts). If you leave it out, ArcaNN picks the highest available version. `"max_num_epochs"` sets the maximum number of training epochs (500 by default). Most of the model's behavior is defined inside your `mace_MACEVERSION.yml` file, but note that ArcaNN always overwrites the `energy_key`/`forces_key`/`virials_key` entries in it to its own `REF_energy`/`REF_forces`/`REF_virials` convention, regardless of what you set there. A `foundation_model` key is also supported for fine-tuning from a pretrained foundation MACE model.
+`"mace_model_version"` selects the MACE version to use (*e.g.* `"0.3.14"`, which must match a `mace_MACEVERSION.yml`/`.yaml` file in `user_files/`; supported versions are `0.3.x`, anything `>= 0.4.0` or `< 0.3.0` aborts). If you leave it out, ArcaNN picks the highest available version. `"max_num_epochs"` sets the maximum number of training epochs (500 by default). Most of the model's behavior is defined inside your `mace_MACEVERSION.yml` file, but note that ArcaNN always overwrites the `energy_key`/`forces_key`/`virials_key` entries in it to its own `REF_energy`/`REF_forces`/`REF_virials` convention, regardless of what you set there. 
 
 **For `"mean_s_per_step"`, this automatic measurement currently does not happen for MACE** — the per-step timing is only ever recorded for DeePMD-kit runs, and MACE's is unconditionally recorded as `0` s/step after every iteration. In practice this means the very first MACE training (`000-training`) uses the `0.10` s/step default, but **every MACE training from the second iteration onward gets an auto-computed walltime of 0 hours** unless you override it. If you are training with MACE, always set `"job_walltime_train_h"` (or a realistic `"mean_s_per_step"`) explicitly rather than relying on the automatic estimate.
 
 For MACE, note that the `validation/training_split` validation subset is itself split in half again internally (one half used as the actual training-time validation set, the other set aside as a held-out test set), so the effective MACE validation fraction is half of what `validation/training_split` specifies.
 
 At the end of the step, the `increment` phase saves the current NNPs into the `$WORK_DIR/NNP` folder as `model_[nnp_count]_XXX.model` files, plus (once compressed) the LAMMPS-ready `.model-lammps.pt`/`-mliap_lammps.pt`/`.model.json` files matching your `pair_style`. Also note that the `clean` phase does not yet clean up MACE's model files — see [Notes](#notes) below.
+
+### MACE foundation model finetuning
+It is also possible to finetune a MACE foundation model at the training step. To do so, you have to specify the keys `finetuning: True` and `foundation_model` with the name of the foundation model you want to start with in the `mace_MACEVERSION.yml`. Additionally, the .model version of the foundation model is expected to be copied to the `users_files/` directory. The entire Arcann cycle is expected to run identically to that of a MACE model, both from scratch and for finetuning.
 
 ### MACE template placeholders
 
