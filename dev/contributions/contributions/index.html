@@ -920,6 +920,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#commit-messages-and-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commit messages and releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authorship-and-credit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authorship and credit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reporting-bugs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1161,6 +1183,28 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#commit-messages-and-releases" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Commit messages and releases
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#authorship-and-credit" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Authorship and credit
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#reporting-bugs" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1208,6 +1252,42 @@ uv run python -m unittest discover arcann_training/unittests
 </code></pre>
 <p>CI (see <code>.github/workflows/</code>) runs this same unit test matrix (Python 3.10–3.13) and builds the documentation site, so make sure both pass locally before opening a pull request. You can preview the docs locally with <code>uv sync --group docs &amp;&amp; uv run mkdocs serve</code>.</p>
 <p>The docs are deployed to GitHub Pages on every push to <code>main</code> (and, for now, <code>develop</code>). Every pull request targeting <code>main</code> or <code>develop</code> from a branch of this repository also gets a preview. It is published under <code>pr-preview/pr-&lt;N&gt;/</code>, and a bot comment on the PR links to it. The preview is removed when the PR is closed. Pull requests from forks are built but get no preview.</p>
+<h2 id="commit-messages-and-releases">Commit messages and releases</h2>
+<p>Commit messages follow <a href="https://www.conventionalcommits.org/">Conventional Commits</a> (<code>feat: ...</code>, <code>fix: ...</code>, <code>docs: ...</code>, <code>feat!: ...</code> for breaking changes); a <code>commit-msg</code> hook installed by <code>pre-commit install</code> checks this. Versions follow <a href="https://semver.org/">semantic versioning</a> and only change when a maintainer cuts a release, not on every commit or pull request.</p>
+<p>To release (maintainers):</p>
+<ol>
+<li>Merge everything that should be in the release into <code>main</code>.</li>
+<li>In GitHub, go to <strong>Actions → Release PR → Run workflow</strong> (on <code>main</code>). Leave <em>increment</em> on <code>auto</code> to derive it from the commit messages, or force <code>PATCH</code>/<code>MINOR</code>/<code>MAJOR</code>; pick a <em>prerelease</em> phase (<code>alpha</code>, <code>beta</code>, <code>rc</code>) for a pre-release.</li>
+<li>The workflow runs <code>cz bump</code> on a <code>release/vX.Y.Z</code> branch (version in <code>pyproject.toml</code> and <code>CITATION.cff</code>, new <code>CHANGELOG.md</code> section) and opens a pull request to <code>main</code>. Its checks only start after a maintainer clicks <strong>Approve and run</strong> on the PR (GitHub holds checks on pull requests opened by GitHub Actions). Review and merge it.</li>
+<li>Merging runs <code>.github/workflows/publish.yml</code>: it tags <code>vX.Y.Z</code> on the merge commit, runs the tests, publishes to <a href="https://pypi.org/project/arcann_training/">PyPI</a> (with build attestations) and creates the GitHub Release, which triggers the Zenodo archive and its DOI. It then opens a pull request from a <code>back-merge/vX.Y.Z</code> branch (made from <code>develop</code>, with the release merged in) to <code>develop</code>; approve its checks and merge it, so the next <code>develop</code> → <code>main</code> pull request is up to date.</li>
+</ol>
+<p>Pre-releases (<code>alpha</code>, <code>beta</code>, <code>rc</code>) go through the same pipeline: they are published on PyPI as pre-releases (installed only with <code>pip install --pre</code>), marked "Pre-release" on GitHub, deployed as a docs version that does not become <code>latest</code>, and <strong>also archived on Zenodo</strong> with their own permanent DOI. Until the final release is out, the Zenodo concept DOI resolves to the newest pre-release, so use pre-releases when testers need an installable version, not for every fix.</p>
+<p>A release PR can also be prepared by hand; the result is the same:</p>
+<pre><code class="language-bash">git switch main &amp;&amp; git pull
+git switch -c release/vX.Y.Z           # the branch name must start with release/
+uv run cz bump                         # optionally --increment MAJOR|MINOR|PATCH
+git tag -d vX.Y.Z                      # cz bump also tags locally: never push that tag
+git push origin release/vX.Y.Z
+gh pr create --base main --title &quot;chore(release): vX.Y.Z&quot;
+</code></pre>
+<p>If the current version was never released (its <code>publish.yml</code> run failed before tagging, e.g. PyPI rejected the upload), <code>cz bump</code> stops with "No tag found to do an incremental changelog". The <em>Release PR</em> workflow handles this itself; by hand, first add a temporary local tag on the commit that set that version, <code>git tag vX.Y.Z "$(git log -1 --format=%H -G '^version = "X.Y.Z"$' -- pyproject.toml)"</code>, and delete it after the bump without pushing it.</p>
+<p>The tag must be created by <code>publish.yml</code> on the merge commit: if <code>vX.Y.Z</code> already exists on GitHub, merging publishes nothing (the <em>Version guard</em> check fails in that case).</p>
+<p>To preview the next version locally: <code>uv run cz bump --dry-run</code>. Never change <code>version</code> in <code>pyproject.toml</code> by hand: any new, untagged version that reaches <code>main</code> is published. The <em>Version guard</em> check fails any pull request that changes the version, unless it comes from a <code>release/*</code> branch, or from a <code>back-merge/*</code> branch or <code>main</code> (bringing a release back into <code>develop</code>).</p>
+<h2 id="authorship-and-credit">Authorship and credit</h2>
+<p>Every contribution is credited, but not every contribution makes someone an author of the software citation. ArcaNN keeps two lists:</p>
+<ul>
+<li><strong>Authors</strong> are listed in <a href="https://github.com/champagnn/arcann_training/blob/main/CITATION.cff"><code>CITATION.cff</code></a>, which GitHub ("Cite this repository") and Zenodo use for the software record and its DOI. Authorship is for substantial contributions to the code, its design or its scientific methodology, for example a new feature, interface or workflow step, a significant refactor, sustained maintenance, or scientific supervision of such work.</li>
+<li><strong>Contributors</strong> are listed in <a href="https://github.com/champagnn/arcann_training/blob/main/AUTHORS.md"><code>AUTHORS.md</code></a>. This covers smaller code fixes, documentation, examples, testing, bug reports and reviews. <code>AUTHORS.md</code> also lists the authors and is the full record of everyone who has helped.</li>
+</ul>
+<p>How it works in practice:</p>
+<ul>
+<li>Add yourself to the Contributors section of <code>AUTHORS.md</code> in your first pull request.</li>
+<li>If you think your work qualifies for authorship, say so in the pull request or open an issue. You can also be proposed by someone else. The maintainers decide, and authorship takes effect from the next release.</li>
+<li>Authors give their name, ORCID and affiliation in <code>CITATION.cff</code>. Use the affiliation(s) under which you did the work; if you have more than one, separate them with semicolons.</li>
+<li>Author order is decided by the maintainers and reflects the size of each contribution. New authors are normally added after the existing ones.</li>
+<li>Authors are never removed from <code>CITATION.cff</code> because they stopped contributing: every released version credits the people whose work it contains.</li>
+</ul>
+<p>Authorship of the software record is separate from authorship of papers about ArcaNN, which follows the usual rules of the journal and the people involved.</p>
 <h2 id="reporting-bugs">Reporting bugs</h2>
 <p>See <a href="../unexpected_behavior/">Unexpected Behavior</a> for how to report issues.</p>
 

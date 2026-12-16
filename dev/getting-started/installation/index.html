@@ -1241,10 +1241,10 @@ pip install &quot;.[mace]&quot;
 # pair_style mliap (adds cuequivariance-torch)
 pip install &quot;.[mace-mliap]&quot;
 
-# pair_style symmetrix/mace
-pip install &quot;.[symmetrix]&quot;
+# pair_style symmetrix/mace (symmetrix is not on PyPI: installed from its repository)
+pip install &quot;.[mace]&quot; &quot;symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix&quot;
 </code></pre>
-<p>(For <code>symmetrix</code>, <code>pip</code>'s <code>--config-settings</code> flag can also be passed through if your build needs it.) Each extra pulls in <code>mace-torch</code> plus whatever additional package that <code>pair_style</code> requires.</p>
+<p>(For <code>symmetrix</code>, <code>pip</code>'s <code>--config-settings</code> flag can also be passed through if your build needs it.) Each extra pulls in <code>mace-torch</code> plus whatever additional package that <code>pair_style</code> requires. symmetrix is not an extra because it is not published on PyPI, and PyPI does not allow packages to depend on a git repository.</p>
 <p><strong>PolarMACE with <code>pair_style symmetrix/mace/polar</code></strong> (experimental, see <a href="../../usage/exploration/#polarmace-experimental">Exploration</a>) needs two more packages to convert the model, which no extra can install because PyPI does not allow git dependencies:</p>
 <pre><code class="language-bash">pip install &quot;mace-torch&gt;=0.3.16&quot;
 pip install &quot;git+https://github.com/WillBaldwin0/graph_electrostatics@66ef875&quot;
@@ -1259,7 +1259,7 @@ pip install &quot;git+https://github.com/WillBaldwin0/graph_electrostatics@66ef8
 <ul>
 <li><strong>Download the Repository and the Packages it Needs:</strong></li>
 </ul>
-<p>On a machine with internet access, download the <code>ArcaNN</code> repository, then download the wheels for ArcaNN and all its dependencies into a local folder (append <code>[mace]</code>, <code>[mace-mliap]</code>, or <code>[symmetrix]</code> to <code>./arcann_training</code> below if you also need <a href="#installing-mace-support">MACE support</a>):</p>
+<p>On a machine with internet access, download the <code>ArcaNN</code> repository, then download the wheels for ArcaNN and all its dependencies into a local folder (append <code>[mace]</code> or <code>[mace-mliap]</code> to <code>./arcann_training</code> below if you also need <a href="#installing-mace-support">MACE support</a>; for symmetrix, also add <code>"symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"</code> to the command, which downloads its source to build on the offline machine):</p>
 <pre><code class="language-bash">pip download ./arcann_training -d arcann_offline_packages
 </code></pre>
 <ul>
