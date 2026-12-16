@@ -1446,7 +1446,7 @@
 </code></pre>
 <p>This step is not mandatory: if you run ArcaNN directly on the HPC machine (rather than driving it from your local machine), you can skip the <code>rsync</code> and work in <code>$WORK_DIR</code> in place.</p>
 <p>Now go to the empty <code>000-training</code> folder created by the script execute the <code>prepare</code> phase:</p>
-<pre><code class="language-bash">python -m arcann_training training prepare
+<pre><code class="language-bash">arcann training prepare
 </code></pre>
 <p>This will create three folders <code>1/</code>, <code>2/</code> and <code>3/</code> and a copy of your <code>data/</code> folder, as well as a <code>default_input.json</code> file containing the default training parameters. If you want to modify some of the default values you can create an <code>input.json</code> file from the <code>default_input.json</code> file. A typical example looks like this:</p>
 <pre><code class="language-JSON">{

@@ -1149,7 +1149,7 @@
 
 <h1 id="initialization">Initialization</h1>
 <p>Now that you have decided the subsystems that you want to train your NNP on and prepared all the required files you can initialize the ArcaNN procedure by running (from the $WORK_DIR folder):</p>
-<pre><code class="language-bash">python -m arcann_training initialization start
+<pre><code class="language-bash">arcann initialization start
 </code></pre>
 <p>Now it should have generated your first <code>000-training</code> directory. In <code>$WORK_DIR</code> you will also find a <code>default_input.json</code> file that looks like this:</p>
 <pre><code class="language-JSON">{
@@ -1176,7 +1176,7 @@
 <h2 id="switching-architectures-the-transition-phase">Switching architectures: the <code>transition</code> phase</h2>
 <p>The <code>initialization</code> step has a second, optional phase called <code>transition</code>. Its purpose is to <strong>convert your existing datasets between the file formats used by the two architectures</strong>, so you can switch <code>nnp_program</code> without regenerating your data.</p>
 <p>The two programs store data differently: DeePMD-kit uses the <code>set.000</code> (<code>.npy</code>) format, while MACE uses the <code>extxyz</code> format. If your <code>data/</code> folder already contains data sets in one format (for example from a previous DeePMD-kit campaign) and you now want to train with the other program, run:</p>
-<pre><code class="language-bash">python -m arcann_training initialization transition
+<pre><code class="language-bash">arcann initialization transition
 </code></pre>
 <p>ArcaNN will detect the format currently present in your <code>data/</code> folder and convert every data set to the format required by the <code>nnp_program</code> you have selected. Your data folder must contain only one format at a time; if both are present, the phase will stop and ask you to keep only one. You would typically run this phase right after changing <code>nnp_program</code> (and <code>data_format</code>) in your initialization input.</p>
 <p><strong>Note:</strong> you do not strictly need to run <code>transition</code> before every training — the <code>training prepare</code> phase also auto-converts, on the fly, any individual data set it finds in the wrong format (logging a message when it does). Prefer <code>transition</code> when switching architectures wholesale, since it converts everything in <code>data/</code> up front; the automatic conversion in <code>prepare</code> is mainly a convenience for individual initial, extra, or ad-hoc data sets you add later in the format you have on hand.</p>

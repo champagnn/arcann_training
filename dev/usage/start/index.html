@@ -1325,13 +1325,13 @@ At the end of each step description, we include an example.</p>
 Each <strong>step</strong> is broken down into elementary tasks, which we call <em>phases</em>.
 Each iteration will have three folders: XXX-exploration, XXX-labeling, and XXX-training (<em>e.g.</em>, <code>XXX</code> is <code>003</code> for the 3rd iteration).
 Each <strong>step</strong> is executed in its corresponding folder by running, in order, the relevant <em>phases</em> with the following command:</p>
-<pre><code class="language-bash">python -m arcann_training STEP_NAME PHASE_NAME
+<pre><code class="language-bash">arcann STEP_NAME PHASE_NAME
 </code></pre>
 <p>where <code>STEP_NAME</code> refers to the current <strong>step</strong> (<code>initialization</code>, <code>exploration</code>, <code>labeling</code>, <code>training</code>, or <code>test</code>) and <code>PHASE_NAME</code> is the specific task that needs to be performed within that <strong>step</strong>.
 This will become clearer with examples in the sections below, where each <strong>step</strong> is explained.
 The following tables provide a brief description of the <em>phases</em> in each <strong>step</strong>, in the correct order.</p>
 <h3 id="command-line-options">Command-line options</h3>
-<p><code>python -m arcann_training STEP_NAME PHASE_NAME</code> accepts a few optional flags:</p>
+<p><code>arcann STEP_NAME PHASE_NAME</code> accepts a few optional flags:</p>
 <table>
 <thead>
 <tr>
@@ -1359,7 +1359,7 @@ The following tables provide a brief description of the <em>phases</em> in each 
 </tbody>
 </table>
 <p>For example, to run the <code>exploration prepare</code> phase in debug mode with a custom input file:</p>
-<pre><code class="language-bash">python -m arcann_training exploration prepare -v 1 -i input_strict.json
+<pre><code class="language-bash">arcann exploration prepare -v 1 -i input_strict.json
 </code></pre>
 <h3 id="initialization">Initialization</h3>
 <table>
