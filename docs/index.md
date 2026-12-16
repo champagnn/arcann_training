@@ -5,6 +5,8 @@
 ---
 
 [![BSD 3-Clause License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/arcann_training.svg)](https://pypi.org/project/arcann_training/)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25302371.svg)](https://doi.org/10.5281/zenodo.25302371)
 [![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg)](https://doi.org/10.1039/D4DD00209A)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg)](https://doi.org/10.48550/arXiv.2407.07751)
 
@@ -57,7 +59,7 @@ Ensure you understand the meaning of each step before using the code.
 You will find in our [GitHub repository](https://github.com/champagnn/arcann_training) everything you need to set up the ArcaNN software, as well as example files that you can use as an example. The repository contains several folders:
 
 - The `tools/` folder contains helper scripts and files.
-- The `arcann_training/` folder contains the `ArcaNN Training` code. **We strongly advise against modifying its contents**. See [ArcaNN Installation Guide](getting-started/installation.md) for the installation.
+- The `arcann_training/` folder contains the `ArcaNN Training` code. **We strongly advise against modifying its contents**. ArcaNN itself is installed from PyPI (see [ArcaNN Installation Guide](getting-started/installation.md)); the repository is needed only for the example files or to install from source.
 - The `examples/` folder contains template files to set up the iterative training procedure for your system. Within this folder you can find:
     - The `inputs/` folder with five JSON files, one per `step`.
 These files contain all the keywords used to control each step of an iteration (namely **initialization**, **exploration**, **labeling**, **training** and optionally **test**), including their type and the default values taken by the code if a keyword isn't provided by the user.

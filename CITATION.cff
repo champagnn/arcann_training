@@ -8,6 +8,9 @@ message: >-
 type: software
 title: "ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials"
 version: 2.0.0
+# Zenodo concept DOI: covers all versions and resolves to the latest release.
+# Each release also has its own version DOI, listed on the Zenodo record.
+doi: 10.5281/zenodo.25302371
 license: BSD-3-Clause
 repository-code: "https://github.com/champagnn/arcann_training"
 url: "https://champagnn.github.io/arcann_training/"

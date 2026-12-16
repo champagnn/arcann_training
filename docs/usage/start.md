@@ -18,7 +18,7 @@ Each iteration will have three folders: XXX-exploration, XXX-labeling, and XXX-t
 Each **step** is executed in its corresponding folder by running, in order, the relevant *phases* with the following command:
 
 ```bash
-python -m arcann_training STEP_NAME PHASE_NAME
+arcann STEP_NAME PHASE_NAME
 ```
 
 where `STEP_NAME` refers to the current **step** (`initialization`, `exploration`, `labeling`, `training`, or `test`) and `PHASE_NAME` is the specific task that needs to be performed within that **step**.
@@ -27,7 +27,7 @@ The following tables provide a brief description of the *phases* in each **step*
 
 ### Command-line options
 
-`python -m arcann_training STEP_NAME PHASE_NAME` accepts a few optional flags:
+`arcann STEP_NAME PHASE_NAME` accepts a few optional flags:
 
 | Flag | Default | Description |
 | --- | --- | --- |
@@ -38,7 +38,7 @@ The following tables provide a brief description of the *phases* in each **step*
 For example, to run the `exploration prepare` phase in debug mode with a custom input file:
 
 ```bash
-python -m arcann_training exploration prepare -v 1 -i input_strict.json
+arcann exploration prepare -v 1 -i input_strict.json
 ```
 
 ### Initialization
