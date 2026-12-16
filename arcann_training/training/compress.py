@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/05/15
 """
 
 # Standard library modules
@@ -295,6 +293,14 @@ def main(
                     ],
                 ).lmp_pair
             )
+
+        if not needed_mace_styles:
+            arcann_logger.error(
+                "No LAMMPS '.in' input template found in 'user_files/' - "
+                "cannot determine which pair_style(s) to compress for."
+            )
+            arcann_logger.error("Aborting...")
+            return 1
 
         for nnp in range(1, main_json["nnp_count"] + 1):
             for style in needed_mace_styles:

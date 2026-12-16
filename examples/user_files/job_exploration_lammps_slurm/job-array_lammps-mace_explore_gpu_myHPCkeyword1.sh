@@ -1,12 +1,10 @@
 #!/bin/bash
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2023 ArcaNN developers group <https://github.com/arcann-chem>                          #
+#   Copyright 2023-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2022/01/01
-# Last modified: 2023/12/12
 # Project/Account
 #SBATCH --account=_R_PROJECT_@_R_ALLOC_
 # QoS/Partition/SubPartition
@@ -50,6 +48,9 @@ EXTRA_FILES=()
 EXTRA_FILES+=("${array_param[4]}")
 if [ -n "${array_param[5]}" ]; then
     EXTRA_FILES+=("${array_param[5]}")
+    MACE_RERUN_FILE="${array_param[5]}"
+    MACE_RERUN_LOG=${MACE_RERUN_FILE/.in/.log}
+    MACE_RERUN_OUT=${MACE_RERUN_FILE/.in/.out}
 fi
 if [ -n "${array_param[6]}" ]; then
     IFS='" "' read -r -a PLUMED_FILES <<< "${array_param[6]}"
@@ -94,7 +95,12 @@ cd "${TEMPWORKDIR}" || { echo "Could not go to ${TEMPWORKDIR}. Aborting..."; exi
 
 echo "# [$(date)] Running LAMMPS..."
 lmp -in "${LAMMPS_IN_FILE}" -log "${LAMMPS_LOG_FILE}" -screen none > "${LAMMPS_OUT_FILE}" 2>&1
-echo "# [$(date)] LAMMPS finished."
+
+if [ $? -eq 0 ]; then
+    echo "# [$(date)] LAMMPS finished."
+else
+    lmp -in "${MACE_RERUN_FILE}" -log "${MACE_RERUN_LOG}" -screen none > "${MACE_RERUN_OUT}" 2>&1
+fi
 
 # Move back data from the temporary work directory and scratch, and clean-up
 if [ -f log.cite ]; then rm log.cite ; fi

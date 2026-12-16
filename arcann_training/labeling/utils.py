@@ -1,19 +1,17 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/08/05
 
 Functions
 ---------
 generate_input_labeling_json(user_input_json: Dict, previous_json: Dict, default_input_json: Dict, merged_input_json: Dict, main_json: Dict) -> Dict
     Update and complete input JSON by incorporating values from the user input JSON, the previous JSON, and the default JSON.
 
-get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tuple[float, float, int, int, int]
+get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tuple[float, float, int, int, int, int, int]
     Returns a tuple of system labeling parameters based on the input JSON and system number.
 """
 
@@ -21,9 +19,10 @@ get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tuple[fl
 import logging
 from typing import Dict, List, Tuple
 
+from arcann_training.common.json import convert_control_to_input
+
 # Local imports
 from arcann_training.common.utils import catch_errors_decorator
-from arcann_training.common.json import convert_control_to_input
 
 
 # TODO: Add tests for this function
@@ -74,6 +73,14 @@ def generate_input_labeling_json(
     valid_labeling_program = ["cp2k", "orca"]
 
     previous_input_json = convert_control_to_input(previous_json, main_json)
+    # The control JSON stores the per-system charge/total_spin as 'charge'/'total_spin'
+    # (see labeling/prepare.py), map them back to their input key names so they carry over
+    for control_key, input_key in [
+        ("charge", "systems_charge"),
+        ("total_spin", "systems_total_spin"),
+    ]:
+        if control_key in previous_input_json:
+            previous_input_json[input_key] = previous_input_json.pop(control_key)
 
     for key in [
         "labeling_program",
@@ -82,12 +89,14 @@ def generate_input_labeling_json(
         "nb_nodes",
         "nb_mpi_per_node",
         "nb_threads_per_mpi",
+        "systems_charge",
+        "systems_total_spin",
     ]:
         # Get the value
         default_used = False
         if key in user_input_json:
             if (
-                user_input_json[key] == "default" or user_input_json[key] == None
+                user_input_json[key] == "default" or user_input_json[key] is None
             ) and key in default_input_json:
                 value = default_input_json[key]
                 default_used = True
@@ -154,10 +163,14 @@ def generate_input_labeling_json(
 
 # TODO: Add tests for this function
 @catch_errors_decorator
-def get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tuple[
+def get_system_labeling(
+    merged_input_json: Dict, system_auto_index: int
+) -> Tuple[
     str,
     float,
     float,
+    int,
+    int,
     int,
     int,
     int,
@@ -174,7 +187,7 @@ def get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tupl
 
     Returns
     -------
-    Tuple[str, float, float, int, int, int]
+    Tuple[str, float, float, int, int, int, int, int]
         A tuple containing system labeling parameters:
         - labeling_program : str
             The labeling program.
@@ -188,21 +201,83 @@ def get_system_labeling(merged_input_json: Dict, system_auto_index: int) -> Tupl
             The number of MPI processes per node.
         - nb_threads_per_mpi : int
             The number of threads per MPI process.
+        - charge : int
+            The total charge of the system, used as the 'charge' info field for PolarMACE.
+        - total_spin : int
+            The total spin of the system, used as the 'total_spin' info field for PolarMACE.
     """
-    system_values = []
-    for key in ["labeling_program"]:
-        system_values.append(merged_input_json[key])
+    system_values = [merged_input_json[key] for key in ["labeling_program"]]
 
-    for key in [
-        "walltime_first_job_h",
-        "walltime_second_job_h",
-    ]:
-        system_values.append(float(merged_input_json[key][system_auto_index]))
+    system_values.extend(
+        float(merged_input_json[key][system_auto_index])
+        for key in ["walltime_first_job_h", "walltime_second_job_h"]
+    )
 
-    for key in [
-        "nb_nodes",
-        "nb_mpi_per_node",
-        "nb_threads_per_mpi",
-    ]:
-        system_values.append(int(merged_input_json[key][system_auto_index]))
+    system_values.extend(
+        int(merged_input_json[key][system_auto_index])
+        for key in [
+            "nb_nodes",
+            "nb_mpi_per_node",
+            "nb_threads_per_mpi",
+            "systems_charge",
+            "systems_total_spin",
+        ]
+    )
     return tuple(system_values)
+
+
+def apply_exploration_charge_spin(
+    merged_input_json: Dict,
+    user_input_json: Dict,
+    exploration_json: Dict,
+    main_json: Dict,
+) -> Dict:
+    """
+    Use the charge/total_spin of this iteration's PolarMACE exploration for the labeling, unless set in the labeling input.
+
+    The exploration of a PolarMACE model records the charge/total_spin it ran each system with. When the labeling
+    input does not set 'systems_charge'/'systems_total_spin', those values are used instead of the previous labeling
+    or the defaults, so the explored and labeled structures stay consistent. When it does set them, a warning is
+    issued for every system whose value differs from the exploration.
+
+    Parameters
+    ----------
+    merged_input_json : dict
+        The merged labeling input JSON, with 'systems_charge'/'systems_total_spin' as one value per system.
+    user_input_json : dict
+        The labeling input JSON provided by the user.
+    exploration_json : dict
+        The exploration control JSON of the current iteration.
+    main_json : dict
+        The main JSON.
+
+    Returns
+    -------
+    dict
+        The updated merged input JSON.
+    """
+    arcann_logger = logging.getLogger("ArcaNN")
+
+    for control_key, input_key in [
+        ("charge", "systems_charge"),
+        ("total_spin", "systems_total_spin"),
+    ]:
+        user_set = user_input_json.get(input_key) not in (None, "default")
+        for system_auto_index, system_auto in enumerate(main_json["systems_auto"]):
+            explored = (
+                exploration_json.get("systems_auto", {})
+                .get(system_auto, {})
+                .get(control_key)
+            )
+            if explored is None:
+                continue
+            if not user_set:
+                merged_input_json[input_key][system_auto_index] = explored
+            elif merged_input_json[input_key][system_auto_index] != explored:
+                arcann_logger.warning(
+                    f"{control_key} of '{system_auto}' for the labeling "
+                    f"({merged_input_json[input_key][system_auto_index]}) differs from the exploration ({explored}): "
+                    "the labeled structures do not match the explored ones."
+                )
+
+    return merged_input_json

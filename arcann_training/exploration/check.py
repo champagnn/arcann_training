@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/07/14
 """
 
 # Standard library modules
@@ -207,6 +205,12 @@ def main(
                         arcann_logger.critical(
                             f"'{local_path}': missing files: {missing}. Check manually."
                         )
+                        # FIXME: claude - for MACE, missing/truncated per-model rerun trajectories
+                        # (SYSTEM_mace_forces_model*.lammpstrj) only get logged here, not
+                        # blocked. A "force" further down still marks the run completed even
+                        # if the committee reruns are incomplete or have mismatched frame
+                        # counts across models, which crashes exploration/deviate.py when it
+                        # stacks the per-model forces into a single array.
 
                     # Check if DCD is unreadable
                     if not check_dcd_is_valid(traj_file, vmd_bin):

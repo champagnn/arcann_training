@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/07/14
 """
 
 # Standard library modules
@@ -279,7 +277,7 @@ def main(
                 arcann_logger.debug(qbc_stats)
 
                 if (local_path / "cell.txt").is_file():
-                    cell_array = np.genfromtxt(local_path / "cell.txt")
+                    cell_array = np.atleast_2d(np.genfromtxt(local_path / "cell.txt"))
                     cella = cell_array[:, 1] - cell_array[:, 0]
                     cellb = cell_array[:, 3] - cell_array[:, 2]
                     cellc = cell_array[:, 5] - cell_array[:, 4]

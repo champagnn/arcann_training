@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/05/15
 """
 
 # Standard library modules
@@ -14,6 +12,8 @@ import logging
 import subprocess
 import sys
 from pathlib import Path
+
+from packaging import version
 
 # Local imports
 from arcann_training.common.check import validate_step_folder
@@ -100,6 +100,10 @@ def main(
     training_json = load_json_file((control_path / f"training_{padded_curr_iter}.json"))
     nnp_program: str = main_json["nnp_program"]
 
+    if nnp_program == "deepmd":
+        nnp_version = version.parse(training_json["deepmd_model_version"])
+    elif nnp_program == "mace":
+        nnp_version = version.parse(training_json["mace_model_version"])
     arcann_logger.info(f"Using {nnp_program} as NNP software")
 
     # Load the previous training JSON
@@ -212,8 +216,6 @@ def main(
         for nnp in range(1, main_json["nnp_count"] + 1):
             local_path = current_path / f"{nnp}"
 
-            check_file_existence(local_path / "model.ckpt.index")
-
             job_file = replace_in_slurm_file_general(
                 master_job_file,
                 machine_spec,
@@ -223,16 +225,30 @@ def main(
             )
 
             # Replace the inputs/variables in the job file
+            if nnp_version >= version.parse("3.0.0"):
+                check_file_existence(local_path / "model.ckpt.pt")
+                job_file = replace_substring_in_string_list(
+                    job_file, "_R_DEEPMD_MODEL_FILE_", "model.ckpt.pt"
+                )
+                job_file = replace_substring_in_string_list(
+                    job_file, "_R_DEEPMD_CKPT_FILE_", "model.ckpt.pt"
+                )
+
+            else:
+                check_file_existence(local_path / "model.ckpt.index")
+                job_file = replace_substring_in_string_list(
+                    job_file,
+                    "_R_DEEPMD_MODEL_FILE_",
+                    f"graph_{nnp}_{padded_curr_iter}.pb",
+                )
+                job_file = replace_substring_in_string_list(
+                    job_file, "_R_DEEPMD_CKPT_FILE_", "checkpoint"
+                )
+
             job_file = replace_substring_in_string_list(
                 job_file,
                 "_R_DEEPMD_VERSION_",
                 f"{training_json['deepmd_model_version']}",
-            )
-            job_file = replace_substring_in_string_list(
-                job_file, "_R_DEEPMD_MODEL_FILE_", f"graph_{nnp}_{padded_curr_iter}.pb"
-            )
-            job_file = replace_substring_in_string_list(
-                job_file, "_R_DEEPMD_CKPT_FILE_", "checkpoint"
             )
             job_file = replace_substring_in_string_list(
                 job_file,

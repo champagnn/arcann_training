@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2025 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2025/12/16
 """
 
 # Standard library modules
@@ -214,9 +212,10 @@ def main(
         extra_dataset=True,
         init_dataset=True,
     )
+
     dataset.convert_dataset(
         to_extxyz=(main_json["data_format"] == "extxyz"),
-        to_set000=(main_json["data_format"] == "set000"),
+        to_set000=(main_json["data_format"] == "set.000"),
     )
     dataset.update_control_file()
 

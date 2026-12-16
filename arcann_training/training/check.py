@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/07/14
 """
 
 # Standard library modules
@@ -109,12 +107,15 @@ def main(
             training_out = []
         if training_out:
             # Finished correctly
-            if nnp_program == "deepmd" and any(
-                "finished training" in s for s in training_out
+            if nnp_program == "deepmd" and (
+                any("finished training" in s for s in training_out)  # v2/TF
+                or any(
+                    "Trained model has been saved to:" in s for s in training_out
+                )  # v3/PT
             ):
                 if nnp_program == "deepmd" and nnp_version >= version.parse("3.0.0"):
                     training_out_time = [s for s in training_out if "wall time" in s]
-                    batch_pattern = r"batch\s*(\d+)\b"
+                    batch_pattern = r"Batch\s+(\d+)"
                     time_pattern = r"wall time = (\d+\.\d+) s"
 
                 else:
@@ -123,6 +124,9 @@ def main(
                     ]
                     batch_pattern = r"batch\s*(\d+)\s"
                     time_pattern = r"training time (\d+\.\d+) s"
+                arcann_logger.debug(
+                    f"we are here with {nnp_version} and {batch_pattern}"
+                )
 
                 if min_nbor_dist is None or max_nbor_size is None:
                     for log_text in training_out:
@@ -163,8 +167,7 @@ def main(
                     training_out_time,
                 )
                 del time_pattern, batch_pattern
-
-                for suffix in ["index", "meta", "data-00000-of-00001"]:
+                for suffix in ["index", "meta", "data-00000-of-00001", "pt"]:
                     if (
                         local_path / f"model.ckpt-{batch_numbers[-1]}.{suffix}"
                     ).is_file():
@@ -244,6 +247,13 @@ def main(
             step_sizes
         )
     elif nnp_program == "mace":
+        # FIXME: claude - bug — MACE never populates training_times/step_sizes above (only the
+        # "deepmd" branch around line 112-176 does), so this branch is always taken and
+        # mean_s_per_step is unconditionally hardcoded to 0.0 for every MACE training,
+        # not just when there's genuinely no timing data. Since training/prepare.py uses
+        # the previous iteration's mean_s_per_step to auto-compute job_walltime_train_h
+        # when it's left at -1, every MACE training from the 2nd iteration onward gets
+        # an auto-computed walltime of 0 hours unless the user overrides it explicitly.
         training_json["mean_s_per_step"] = 0.0
         training_json["median_s_per_step"] = 0.0
         training_json["stdeviation_s_per_step"] = 0.0

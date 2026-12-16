@@ -1,13 +1,10 @@
 #!/bin/bash
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2022/01/01
-# Last modified: 2024/05/15
-#----------------------------------------------
 # You must keep the _R_VARIABLES_ in the file.
 # You must keep the name file as job_lammps-MACE_explore_ARCHTYPE_myHPCkeyword.sh.
 #----------------------------------------------
@@ -46,6 +43,10 @@ LAMMPS_LOG_FILE="_R_LAMMPS_LOG_FILE_"
 LAMMPS_OUT_FILE="_R_LAMMPS_OUT_FILE_"
 EXTRA_FILES=("_R_DATA_FILE_" "_R_PLUMED_FILES_" "_R_RERUN_FILE_")
 
+MACE_RERUN_FILE=${EXTRA_FILES[2]}
+MACE_RERUN_LOG=${MACE_RERUN_FILE/.in/.log}
+MACE_RERUN_OUT=${MACE_RERUN_FILE/.in/.out}
+
 #----------------------------------------------
 # Adapt the following lines to your HPC system
 #----------------------------------------------
@@ -82,7 +83,13 @@ cd "${TEMPWORKDIR}" || { echo "Could not go to ${TEMPWORKDIR}. Aborting..."; exi
 
 echo "# [$(date)] Running LAMMPS..."
 lmp -in "${LAMMPS_IN_FILE}" -log "${LAMMPS_LOG_FILE}" -screen none > "${LAMMPS_OUT_FILE}" 2>&1
-echo "# [$(date)] LAMMPS finished."
+
+if [ $? -eq 0 ]; then
+    echo "# [$(date)] LAMMPS finished."
+else
+    lmp -in "${MACE_RERUN_FILE}" -log "${MACE_RERUN_LOG}" -screen none > "${MACE_RERUN_OUT}" 2>&1
+fi
+
 
 # Move back data from the temporary work directory and scratch, and clean-up
 if [ -f log.cite ]; then rm log.cite ; fi

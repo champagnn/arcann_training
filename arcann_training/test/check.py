@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/08/27
 """
 
 # Standard library modules
@@ -78,6 +76,10 @@ def main(
 
     completed_count = 0
 
+    # FIXME: claude - relies on current_path/"data" (XXX-test/data) existing — see the FIXMEs in
+    # test/prepare.py, which never actually creates this folder (its per-NNP symlinks
+    # target the same non-existent path). Raises an unhandled FileNotFoundError if the
+    # user hasn't manually created XXX-test/data.
     datasets = [_.stem for _ in (current_path / "data").iterdir()]
 
     for nnp in range(1, main_json["nnp_count"] + 1):

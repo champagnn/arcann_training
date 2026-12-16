@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/08/05
 """
 
 # Standard library modules
@@ -127,6 +125,11 @@ def main(
         arcann_logger.error("Aborting...")
         return 1
     if "is_rechecked" in exploration_json and not exploration_json["is_rechecked"]:
+        # FIXME: claude - bug — there is no "recheck" (nor "select_beads"/"rerun") phase
+        # implemented anywhere in arcann_training/exploration/, so is_rechecked can
+        # never be set True for i-PI systems and this branch always aborts. i-PI
+        # exploration currently has no working path past "check". See the matching
+        # FIXME: claude - in exploration/prepare.py where these flags are initialized.
         arcann_logger.critical("Lock found. Execute first: exploration recheck.")
         arcann_logger.critical("Aborting...")
         return 1
@@ -334,12 +337,11 @@ def main(
                                 for i in range(1, main_json["nnp_count"] + 1)
                             ]
                         )
-                        mace_rerun_forces = np.linalg.norm(
-                            mace_rerun_forces, axis=-1, keepdims=True
+                        # Same as DeePMD: std over NNP per component, then norm over xyz,
+                        # i.e. sqrt(<|F - <F>|^2>), return an array with (Step,Atoms) dim
+                        deviation_per_atom = np.linalg.norm(
+                            np.std(mace_rerun_forces, axis=0), axis=-1
                         )
-                        deviation_per_atom = np.std(
-                            mace_rerun_forces, axis=(0, 3)
-                        )  # (0, 3) -> (NNP, Forces), return an array with (Step,Atoms) dim
 
                         print_every_x_steps = exploration_json["systems_auto"][
                             system_auto

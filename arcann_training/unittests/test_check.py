@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/05/15
 
 Test case for the check module.
 
@@ -240,8 +238,7 @@ class TestValidateStepFolder(unittest.TestCase):
         """
         Test that 'validate_step_folder' raises a ValueError when the current directory name does not contain the step name.
         """
-        with tempfile.TemporaryDirectory() as temp_dir:
-            os.chdir(temp_dir)
+        with tempfile.TemporaryDirectory() as temp_dir, chdir(temp_dir):
             with self.assertRaises(ValueError):
                 validate_step_folder(self.step_name)
 

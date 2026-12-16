@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/08/05
 """
 
 # Standard library modules
@@ -39,6 +37,7 @@ from arcann_training.common.machine import (
 from arcann_training.common.slurm import replace_in_slurm_file_general
 from arcann_training.common.xyz import parse_xyz_trajectory_file, write_xyz_frame
 from arcann_training.labeling.utils import (
+    apply_exploration_charge_spin,
     generate_input_labeling_json,
     get_system_labeling,
 )
@@ -190,6 +189,10 @@ def main(
         current_input_json,
         main_json,
     )
+    # PolarMACE: carry the charge/total_spin the systems were explored with, unless set in the input
+    current_input_json = apply_exploration_charge_spin(
+        current_input_json, user_input_json, exploration_json, main_json
+    )
     arcann_logger.debug(f"current_input_json: {current_input_json}")
 
     labeling_program = current_input_json["labeling_program"]
@@ -291,10 +294,12 @@ def main(
             system_nb_nodes,
             system_nb_mpi_per_node,
             system_nb_threads_per_mpi,
+            system_charge,
+            system_total_spin,
         ) = get_system_labeling(current_input_json, system_auto_index)
 
         arcann_logger.debug(
-            f"{system_labeling_program, system_walltime_first_job_h, system_walltime_second_job_h, system_nb_nodes, system_nb_mpi_per_node, system_nb_threads_per_mpi}"
+            f"{system_labeling_program, system_walltime_first_job_h, system_walltime_second_job_h, system_nb_nodes, system_nb_mpi_per_node, system_nb_threads_per_mpi, system_charge, system_total_spin}"
         )
 
         if labeling_count == 0:
@@ -311,6 +316,8 @@ def main(
             labeling_json["systems_auto"][system_auto]["nb_threads_per_mpi"] = (
                 system_nb_threads_per_mpi
             )
+            labeling_json["systems_auto"][system_auto]["charge"] = system_charge
+            labeling_json["systems_auto"][system_auto]["total_spin"] = system_total_spin
             labeling_json["systems_auto"][system_auto]["candidates_count"] = (
                 candidates_count
             )
@@ -382,7 +389,7 @@ def main(
                 "System auto list and system auto index do not match. PLEASE REPORT THIS BUG."
             )
             arcann_logger.error("Aborting...")
-            return
+            return 1
 
         system_master_job_file[0] = replace_substring_in_string_list(
             system_master_job_file[0],
@@ -850,6 +857,8 @@ def main(
         labeling_json["systems_auto"][system_auto]["nb_threads_per_mpi"] = (
             system_nb_threads_per_mpi
         )
+        labeling_json["systems_auto"][system_auto]["charge"] = system_charge
+        labeling_json["systems_auto"][system_auto]["total_spin"] = system_total_spin
         labeling_json["systems_auto"][system_auto]["candidates_count"] = (
             candidates_count
         )
@@ -865,6 +874,8 @@ def main(
             system_nb_nodes,
             system_nb_mpi_per_node,
             system_nb_threads_per_mpi,
+            system_charge,
+            system_total_spin,
         )
         del candidates_count, disturbed_candidates_count, labeling_count
 

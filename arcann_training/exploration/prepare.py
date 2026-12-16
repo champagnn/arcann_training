@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2025 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/08/06
 """
 
 # Standard library modules
@@ -53,9 +51,11 @@ from arcann_training.common.xml import (
     xml_to_string_list,
 )
 from arcann_training.exploration.utils import (
+    check_polar_pair_options,
     create_models_list,
     generate_input_exploration_json,
     generate_starting_points,
+    get_system_charge_spin,
     get_system_exploration,
     update_system_nb_steps_factor,
 )
@@ -145,6 +145,14 @@ def main(
     else:
         arcann_logger.error("Run training first before the first exploration phase!")
         sys.exit(1)
+
+    # The previous labeling holds the per-system charge/total_spin (needed for PolarMACE)
+    if curr_iter > 1 and (control_path / f"labeling_{padded_prev_iter}.json").is_file():
+        previous_labeling_json = load_json_file(
+            control_path / f"labeling_{padded_prev_iter}.json"
+        )
+    else:
+        previous_labeling_json = {}
 
     arcann_logger.debug(f"previous_training_json: {previous_training_json}")
     arcann_logger.debug(f"previous_exploration_json: {previous_exploration_json}")
@@ -299,9 +307,15 @@ def main(
     nb_sim = 0
 
     job_array_params_file = {}
-    job_array_params_file["lammps"] = [
-        f"PATH/_R_{nnp_program.upper()}_VERSION_/_R_MODEL_FILES_/_R_LAMMPS_IN_FILE_/_R_DATA_FILE_/_R_RERUN_FILE_/_R_PLUMED_FILES_/"
-    ]
+    if nnp_program == "deepmd":
+        job_array_params_file["lammps"] = [
+            f"PATH/_R_{nnp_program.upper()}_VERSION_/_R_MODEL_FILES_/_R_LAMMPS_IN_FILE_/_R_DATA_FILE_/_R_RERUN_FILE_/_R_PLUMED_FILES_/"
+        ]
+    else:
+        job_array_params_file["lammps"] = [
+            f"PATH/_R_{nnp_program.upper()}_VERSION_/_R_MODEL_FILES_/_R_LAMMPS_IN_FILE_/_R_DATA_FILE_/_R_RERUN_FILE_/_R_PLUMED_FILES_/_R_MACE_RERUN_FILE_"
+        ]
+
     job_array_params_file["i-PI"] = [
         "PATH/_R_DEEPMD_VERSION_/_R_MODEL_FILES_/_R_INPUT_FILE_/_R_DATA_FILE_/_R_RERUN_FILE_/_R_PLUMED_FILES_/"
     ]
@@ -371,6 +385,40 @@ def main(
             arcann_logger.info(
                 f"LAMMPS pair_style identified: {lmp_input_handler.lmp_pair.value} -- {system_auto}"
             )
+
+            # PolarMACE models only run with the symmetrix polar pair_style, and vice versa
+            polar_mace = main_json.get("polar_mace", False)
+            if polar_mace and not lmp_input_handler.is_polar:
+                raise ValueError(
+                    f"PolarMACE model detected, but the LAMMPS input does not use 'pair_style symmetrix/mace/polar': {lmp_input_handler.input_file}"
+                )
+            if lmp_input_handler.is_polar and not polar_mace:
+                raise ValueError(
+                    f"'pair_style symmetrix/mace/polar' used in LAMMPS input, but the model is not a PolarMACE: {lmp_input_handler.input_file}"
+                )
+
+            if lmp_input_handler.is_polar:
+                charge_spin = get_system_charge_spin(
+                    system_auto,
+                    system_auto_index,
+                    len(main_json["systems_auto"]),
+                    user_input_json,
+                    previous_labeling_json,
+                    previous_exploration_json,
+                )
+                exploration_json["systems_auto"][system_auto].update(charge_spin)
+                input_replace_dict["_R_CHARGE_"] = str(charge_spin["charge"])
+                input_replace_dict["_R_TOTAL_SPIN_"] = str(charge_spin["total_spin"])
+                arcann_logger.info(
+                    f"PolarMACE charge: {charge_spin['charge']}, total spin: {charge_spin['total_spin']} -- {system_auto}"
+                )
+
+                check_polar_pair_options(
+                    lmp_input_handler.polar_options(),
+                    charge_spin,
+                    system_auto,
+                    lmp_input_handler.input_file,
+                )
 
             plumed[0] = lmp_input_handler.has_plumed()
 
@@ -966,12 +1014,10 @@ def main(
                         "print_every_x_steps"
                     ] = int(system_print_every_x_steps)
 
-                    with (
-                        local_path / f"{system_auto}_{nnp_index}_{padded_curr_iter}.in"
-                    ).open("w+") as input:
-                        input.write(
-                            lmp_input_handler.apply_variables(input_replace_dict)
-                        )
+                    lmp_input_handler.write(
+                        local_path / f"{system_auto}_{nnp_index}_{padded_curr_iter}.in",
+                        input_replace_dict,
+                    )
 
                     # ? Use reset or recreate from scratch?
                     lmp_input_handler.reset()  # reset input handler so the next iteration is properly handled
@@ -994,7 +1040,6 @@ def main(
                         f"{system_auto}_{nnp_index}_{padded_curr_iter}.in" + "/"
                     )
                     job_array_params_line += f"{system_lammps_data_fn}" + "/"
-                    job_array_params_line += "" + "/"
 
                     # INDIVIDUAL JOB FILE
                     job_file = replace_in_slurm_file_general(
@@ -1033,21 +1078,108 @@ def main(
                     job_file = replace_substring_in_string_list(
                         job_file, "_R_DATA_FILE_", f"{system_lammps_data_fn}"
                     )
-                    job_file = replace_substring_in_string_list(
-                        job_file, ' "_R_RERUN_FILE_"', ""
-                    )
-                    if plumed[0] == 1:
+
+                    if nnp_program == "mace":
                         job_file = replace_substring_in_string_list(
-                            job_file, "_R_PLUMED_FILES_", '" "'.join(plumed_input)
+                            job_file,
+                            "_R_RERUN_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in",
                         )
-                        job_array_params_line += '" "'.join(plumed_input)
+                        job_array_params_line += (
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in/"
+                        )
                     else:
                         job_file = replace_substring_in_string_list(
-                            job_file, ' "_R_PLUMED_FILES_"', ""
+                            job_file, ' "_R_RERUN_FILE_"', ""
                         )
+                        job_array_params_line += "/"
+
+                    plumed_inputs = ""
+                    plumed_key = "_R_PLUMED_FILES_"
+
+                    if plumed[0] == 1:
+                        plumed_inputs = '" "'.join(plumed_input)
+                        job_array_params_line += plumed_inputs
+                    else:
+                        plumed_key = ' "_R_PLUMED_FILES_"'
                         job_array_params_line += ""
 
+                    job_file = replace_substring_in_string_list(
+                        job_file, plumed_key, plumed_inputs
+                    )
+
+                    if nnp_program == "mace":
+                        job_file = replace_substring_in_string_list(
+                            job_file,
+                            ' "_R_MACE_RERUN_FILE_"',
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in",
+                        )
+
+                        job_array_params_line += "/"
+                        job_array_params_line += (
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in"
+                        )
+
+                        # INDIVIDUAL JOB FILE
+                        rerun_job_file = replace_in_slurm_file_general(
+                            master_job_file[system_exploration_type],
+                            machine_spec,
+                            system_walltime_approx_s,
+                            machine_walltime_format,
+                            current_input_json["job_email"],
+                        )
+                        # Replace the inputs/variables in the job file
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_MACE_RERUN_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_RERUN_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            f"_R_{nnp_program.upper()}_VERSION_",
+                            f"{exploration_json[f'{nnp_program}_model_version']}",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_MODEL_FILES_",
+                            str(models_string.replace(" ", '" "')),
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_LAMMPS_IN_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.in",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_LAMMPS_LOG_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.log",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file,
+                            "_R_LAMMPS_OUT_FILE_",
+                            f"{system_auto}_{nnp_index}_{padded_curr_iter}-rerun.out",
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file, "_R_DATA_FILE_", f"{system_lammps_data_fn}"
+                        )
+                        rerun_job_file = replace_substring_in_string_list(
+                            rerun_job_file, plumed_key, plumed_inputs
+                        )
+
+                        string_list_to_textfile(
+                            local_path
+                            / f"job_{system_exploration_type}-{nnp_program}_explore_{arch_type}_{machine}-rerun.sh",
+                            rerun_job_file,
+                            read_only=True,
+                        )
+
                     job_array_params_line += "/"
+
                     job_array_params_file[system_exploration_type].append(
                         job_array_params_line
                     )
@@ -1550,6 +1682,12 @@ def main(
         "is_extracted": False,
     }
     if "i-PI" in exploration_types:
+        # FIXME: claude - bug — these flags are meant to be flipped to True by "select_beads"/
+        # "rerun"/"recheck" phases (see deviate.py's "Execute first: exploration
+        # recheck." message), but no select_beads.py, rerun.py, or recheck.py exists
+        # in this directory, and __main__.py derives valid phases purely from the
+        # filenames present here. So is_rechecked can never become True and i-PI
+        # exploration currently cannot progress past "check" into deviate/extract.
         exploration_json = {
             **exploration_json,
             "is_unbeaded": False,

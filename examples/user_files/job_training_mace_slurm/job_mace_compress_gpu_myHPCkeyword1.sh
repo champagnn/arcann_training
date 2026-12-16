@@ -1,12 +1,10 @@
 #!/bin/bash
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2026 ArcaNN developers group <https://github.com/arcann-chem>                          #
+#   Copyright 2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                      #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2026/03/27
-# Last modified: 2026/03/27
 # Project/Account
 #SBATCH --account=_R_PROJECT_@_R_ALLOC_
 # QoS/Partition/SubPartition

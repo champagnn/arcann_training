@@ -1,20 +1,17 @@
-<div style="text-align: center;">
-<img src="./docs/arcann_logo.svg" alt="ArcaNN logo" style="width: 25%; height: auto;" />
-</div>
+<!-- Absolute URL and HTML attributes (no `style`): the README is also rendered on PyPI,
+     which has no base URL for relative paths and strips inline styles. -->
+<p align="center">
+<img src="https://raw.githubusercontent.com/champagnn/arcann_training/main/docs/arcann_logo.svg" alt="ArcaNN logo" width="250" />
+</p>
 
 ---
 
-[![GNU AGPL v3.0 License](https://img.shields.io/github/license/arcann-chem/arcann_training.svg)](https://github.com/TheoreticalChemistryGroupENS/arcann_training/blob/main/LICENSE)
+[![BSD 3-Clause License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg)](https://doi.org/10.1039/D4DD00209A)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg)](https://doi.org/10.48550/arXiv.2407.07751)
 
-[![Unit Tests Requirements](https://github.com/arcann-chem/arcann/actions/workflows/unittests_requirements.yml/badge.svg)](https://github.com/arcann-chem/arcann/actions/workflows/unittests_requirements.yml)
-[![Unit Tests Matrix](https://github.com/arcann-chem/arcann/actions/workflows/unittests_matrix.yml/badge.svg?branch=main)](https://github.com/arcann-chem/arcann/actions/workflows/unittests_matrix.yml)
-[![Docs](https://github.com/arcann-chem/arcann/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/arcann-chem/arcann/actions/workflows/docs.yml)
-
----
-
-*This is fork of the [original ArcaNN repository](https://github.com/arcann-chem/arcann_training).*
+[![Unit Tests Matrix](https://github.com/champagnn/arcann_training/actions/workflows/unittests_matrix.yml/badge.svg?branch=main)](https://github.com/champagnn/arcann_training/actions/workflows/unittests_matrix.yml)
+[![Docs](https://github.com/champagnn/arcann_training/actions/workflows/docs.yml/badge.svg?branch=main)](https://github.com/champagnn/arcann_training/actions/workflows/docs.yml)
 
 ---
 
@@ -26,14 +23,14 @@ The main advantages of this code are its modularity, the ability to finely tune 
 During the iterative training process, you will iteratively train neural network potentials, use them as reactive force fields for molecular dynamics simulations (to explore the phase space), select and label some configurations based on a query by committee approach, and then train neural network potentials again with an improved training set, and so forth.
 This workflow, sometimes referred to as active or concurrent learning, was heavily inspired by [DP-GEN](https://doi.org/10.1016/j.cpc.2020.107206), and we use their naming scheme for the steps of the iterative procedure.
 
-We refer the reader to the [documentation](https://arcann-chem.github.io/arcann_training/) and the accompanying paper [ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials](https://doi.org/10.1039/D4DD00209A). (*The documentation has not been updated to include changes from this fork.*)
+We refer the reader to the [documentation](https://champagnn.github.io/arcann_training/) and the accompanying paper [ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials](https://doi.org/10.1039/D4DD00209A).
 
 ## Installation ##
 
 Preferably, install ArcaNN in an exclusive python environment. To install it, follow these instructions:
 
 ```bash
-git clone https://github.com/TheoreticalChemistryGroupENS/arcann_training.git
+git clone https://github.com/champagnn/arcann_training.git
 pip install ./arcann_training
 ```
 
@@ -48,14 +45,19 @@ These can be installed following the instructions of each package, or using the 
 ```bash
 pip install ./arcann_training[mace] # To install mace-torch
 pip install ./arcann_training[mace-mliap] # To install mace-torch and cuequivariance-torch
-pip install ./arcann_training[symmetrix] # To install mace-torch and symmetrix
+```
+
+symmetrix is not published on PyPI, so it is not an optional dependency of ArcaNN; install it from its repository together with the `mace` extra:
+
+```bash
+pip install ./arcann_training[mace] "symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"
 ```
 
 In the case of symmetrix, `--config-settings` can also be passed.
 
 ## Usage ##
 
-The [original documentation](https://arcann-chem.github.io/arcann_training/) should be read. Changes to usage of this version are explained bellow.
+The [documentation](https://champagnn.github.io/arcann_training/) should be read. Some usage details are summarized below.
 
 ### Dataset ###
 
@@ -82,7 +84,7 @@ python -m arcann_training initialization start
 
 ### Training ###
 
-Use the [example scripts](https://github.com/TheoreticalChemistryGroupENS/arcann_training/tree/main/examples/user_files/job_training_mace_slurm) provided to create the scripts for your HPC. Create a `mace_MACEVERSION.yaml` file (change `MACEVERSION` to the version of MACE that you want to use, e.g. `0.3.15`) configuring the model parameters. The `max_num_epochs` (default: `500`) set up in the `XXX-training/input.json` will overwrite the one in the `mace_MACEVERSION.yaml` file, it also replaces the `numb_steps` from the previous ArcaNN version. The variable `mace_model_version` (default: `0.3.14`) controls which `mace_MACEVERSION.yaml` file is expected. The `XXX-training/input.json` file can look like:
+Use the [example scripts](https://github.com/champagnn/arcann_training/tree/main/examples/user_files/job_training_mace_slurm) provided to create the scripts for your HPC. Create a `mace_MACEVERSION.yaml` file (change `MACEVERSION` to the version of MACE that you want to use, e.g. `0.3.15`) configuring the model parameters. The `max_num_epochs` (default: `500`) set up in the `XXX-training/input.json` will overwrite the one in the `mace_MACEVERSION.yaml` file, it also replaces the `numb_steps` from the previous ArcaNN version. The variable `mace_model_version` (default: `0.3.14`) controls which `mace_MACEVERSION.yaml` file is expected. The `XXX-training/input.json` file can look like:
 
 ```json
 {
@@ -108,9 +110,9 @@ The phases `compress` and `check_compress` are only mandatory when the environme
 
 ### Exploration ###
 
-*MACE is not supported on i-PI and sander.*
+*MACE is not supported on Sander/EMLE.*
 
-Use the [example scripts](https://github.com/TheoreticalChemistryGroupENS/arcann_training/tree/main/examples/user_files/job_exploration_lammps_slurm) provided to create the scripts for your HPC.
+Use the [example scripts](https://github.com/champagnn/arcann_training/tree/main/examples/user_files/job_exploration_lammps_slurm) provided to create the scripts for your HPC.
 
 This phase will convert the model files, if they were not during `training compress`. All MACE pair styles in LAMMPS don't do automatic energy and force deviation. Therefore, ArcaNN will modify the provided LAMMPS inputs to do reruns using the other models, and calculate deviation on the `deviate` step.
 
@@ -123,7 +125,7 @@ flowchart LR
 
 ### Labeling ###
 
-Labeling can be done using [ORCA](https://www.faccts.de/docs/orca/6.1/manual/index.html) and [CP2K](https://www.cp2k.org/). No changes for the user were done in this phase. However, we are aware of bugs when using CP2K 2024, that also affects the original ArcaNN code.
+Labeling can be done using [ORCA](https://www.faccts.de/docs/orca/6.1/manual/index.html) and [CP2K](https://www.cp2k.org/). However, we are aware of bugs when using CP2K 2024.
 
 The order of the steps for the `labeling` phase is:
 
@@ -142,7 +144,7 @@ python -m arcann_training training increment
 
 ## License ##
 
-Distributed under the GNU Affero General Public License v3.0. See `LICENSE` for more information.
+Distributed under the BSD 3-Clause License. Copyright © 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers (see `AUTHORS.md`). See `LICENSE` for more information.
 
 ## How to cite ##
 
@@ -198,10 +200,6 @@ David, R.; de la Puente, M.; Gomez, A.; Anton, O.; Stirnemann, G.; Laage, D. Arc
 ### LAMMPS ###
 
 - Thompson, A. P.; Aktulga, H. M.; Berger, R.; Bolintineanu, D. S.; Brown, W. M.; Crozier, P. S.; In ’T Veld, P. J.; Kohlmeyer, A.; Moore, S. G.; Nguyen, T. D.; Shan, R.; Stevens, M. J.; Tranchida, J.; Trott, C.; Plimpton, S. J. LAMMPS - a Flexible Simulation Tool for Particle-Based Materials Modeling at the Atomic, Meso, and Continuum Scales. Comput. Phys. Commun. 2022, 271, 108171. [https://doi.org/10.1016/j.cpc.2021.108171](https://doi.org/10.1016/j.cpc.2021.108171).
-
-### i-PI ###
-
-- Kapil, V.; Rossi, M.; Marsalek, O.; Petraglia, R.; Litman, Y.; Spura, T.; Cheng, B.; Cuzzocrea, A.; Meißner, R. H.; Wilkins, D. M.; Helfrecht, B. A.; Juda, P.; Bienvenue, S. P.; Fang, W.; Kessler, J.; Poltavsky, I.; Vandenbrande, S.; Wieme, J.; Corminboeuf, C.; Kühne, T. D.; Manolopoulos, D. E.; Markland, T. E.; Richardson, J. O.; Tkatchenko, A.; Tribello, G. A.; Van Speybroeck, V.; Ceriotti, M. I-PI 2.0: A Universal Force Engine for Advanced Molecular Simulations. Comput. Phys. Commun. 2019, 236, 214–223. [https://doi.org/10.1016/j.cpc.2018.09.020](https://doi.org/10.1016/j.cpc.2018.09.020).
 
 ### CP2K ###
 
