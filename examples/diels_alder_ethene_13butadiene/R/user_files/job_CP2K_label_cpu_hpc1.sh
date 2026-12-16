@@ -1,13 +1,10 @@
 #!/bin/bash
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2022/01/01
-# Last modified: 2024/06/26
-#----------------------------------------------
 # You must keep the _R_VARIABLES_ in the file.
 # You must keep the name file as job_CP2K_label_ARCHTYPE_myHPCkeyword1.sh.
 #----------------------------------------------

@@ -94,7 +94,7 @@ A few limits of the pair style itself (see the symmetrix README for details):
 - The `mesh`/`order`/`direct` options and, on GPU, `grid`/`float32-mixed` can be added to the `pair_style` line as usual; they are kept in the reruns. `float32-mixed` only works with MACE-POLAR-1-shaped models.
 - Very small cells fall back to direct sums on one MPI process, and are an error with several.
 
-Converting a PolarMACE model for symmetrix needs `mace-torch>=0.3.16` and [graph_electrostatics](https://github.com/WillBaldwin0/graph_electrostatics) at commit `66ef875`, which ArcaNN's `symmetrix` extra does not install (see [Installing MACE Support](../getting-started/installation.md#installing-mace-support)). Install them in the environment where the conversion happens: the `training compress` job, or the environment you run `exploration prepare` from if you skip `compress`.
+Converting a PolarMACE model for symmetrix needs `mace-torch>=0.3.16` and [graph_electrostatics](https://github.com/WillBaldwin0/graph_electrostatics) at commit `66ef875`, which no ArcaNN extra installs (see [Installing MACE Support](../getting-started/installation.md#installing-mace-support)). Install them in the environment where the conversion happens: the `training compress` job, or the environment you run `exploration prepare` from if you skip `compress`.
 
 ## Sander/EMLE: QM/MM exploration
 

@@ -4,7 +4,7 @@
 
 ---
 
-[![GNU AGPL v3.0 License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
+[![BSD 3-Clause License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg)](https://doi.org/10.1039/D4DD00209A)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg)](https://doi.org/10.48550/arXiv.2407.07751)
 

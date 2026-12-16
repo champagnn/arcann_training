@@ -1,10 +1,12 @@
-<div style="text-align: center;">
-<img src="./docs/arcann_logo.svg" alt="ArcaNN logo" style="width: 25%; height: auto;" />
-</div>
+<!-- Absolute URL and HTML attributes (no `style`): the README is also rendered on PyPI,
+     which has no base URL for relative paths and strips inline styles. -->
+<p align="center">
+<img src="https://raw.githubusercontent.com/champagnn/arcann_training/main/docs/arcann_logo.svg" alt="ArcaNN logo" width="250" />
+</p>
 
 ---
 
-[![GNU AGPL v3.0 License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
+[![BSD 3-Clause License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
 [![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg)](https://doi.org/10.1039/D4DD00209A)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg)](https://doi.org/10.48550/arXiv.2407.07751)
 
@@ -43,7 +45,12 @@ These can be installed following the instructions of each package, or using the 
 ```bash
 pip install ./arcann_training[mace] # To install mace-torch
 pip install ./arcann_training[mace-mliap] # To install mace-torch and cuequivariance-torch
-pip install ./arcann_training[symmetrix] # To install mace-torch and symmetrix
+```
+
+symmetrix is not published on PyPI, so it is not an optional dependency of ArcaNN; install it from its repository together with the `mace` extra:
+
+```bash
+pip install ./arcann_training[mace] "symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"
 ```
 
 In the case of symmetrix, `--config-settings` can also be passed.
@@ -137,7 +144,7 @@ python -m arcann_training training increment
 
 ## License ##
 
-Distributed under the GNU Affero General Public License v3.0. See `LICENSE` for more information.
+Distributed under the BSD 3-Clause License. Copyright © 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers (see `AUTHORS.md`). See `LICENSE` for more information.
 
 ## How to cite ##
 

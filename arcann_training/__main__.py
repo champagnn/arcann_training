@@ -1,12 +1,10 @@
 """
 #----------------------------------------------------------------------------------------------------#
 #   ArcaNN: Automatic training of Reactive Chemical Architecture with Neural Networks                #
-#   Copyright 2022-2024 ArcaNN developers group <https://github.com/arcann-chem>                     #
+#   Copyright 2022-2026 ENS-PSL, CNRS, Sorbonne Université and the ArcaNN developers                 #
 #                                                                                                    #
-#   SPDX-License-Identifier: AGPL-3.0-only                                                           #
+#   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/07/14
 """
 
 # Standard library modules
@@ -15,16 +13,30 @@ import importlib
 import logging
 import logging.config
 import sys
+from importlib import metadata
 from pathlib import Path
 
 # Local imports
 from arcann_training.common.logging import setup_logging
 
 
+def _package_version() -> str:
+    try:
+        return metadata.version("arcann_training")
+    except metadata.PackageNotFoundError:
+        return "unknown"
+
+
 def main() -> int:
     """Run one phase of a step, return the exit code (0 on success, 1 on error)."""
     # Parsing
     parser = argparse.ArgumentParser(description="Deepmd iterative program suite")
+    parser.add_argument(
+        "-V",
+        "--version",
+        action="version",
+        version=f"ArcaNN {_package_version()}",
+    )
     parser.add_argument("step_name", type=str, help="Step name")
     parser.add_argument("phase_name", type=str, help="Phase name")
     parser.add_argument(
@@ -74,7 +86,7 @@ def main() -> int:
     # Start
     arcann_logger.info("-" * 88)
     arcann_logger.info("-" * 88)
-    arcann_logger.info("ARCANN TRAINING PROGRAM SUITE")
+    arcann_logger.info(f"ARCANN TRAINING PROGRAM SUITE - version {_package_version()}")
     arcann_logger.info(
         f"Launching: {step_name.capitalize()} - {phase_name.capitalize()}"
     )
