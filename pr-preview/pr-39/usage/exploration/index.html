@@ -661,6 +661,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#polarmace-experimental" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PolarMACE (experimental)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sanderemle-qmmm-exploration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1200,6 +1211,17 @@
 </li>
       
         <li class="md-nav__item">
+  <a href="#polarmace-experimental" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        PolarMACE (experimental)
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
   <a href="#sanderemle-qmmm-exploration" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1293,14 +1315,15 @@
 
 <h1 id="exploration">Exploration</h1>
 <p>In the exploration phase we will generate new configurations (referred to as <strong>candidates</strong>) to include in the training set. For this we will perform MD simulations with the LAMMPS or Sander/EMLE softwares. Go to the current iteration exploration folder <code>XXX-exploration</code> created at the end of the previous training phase and execute the <code>prepare</code> phase to initialize the exploration.</p>
-<p>The exploration phase is driven by the neural network potential you trained, so it uses the architecture you chose with <code>nnp_program</code> (DeePMD-kit or MACE). The commands and phases are the same in both cases. If you train with MACE, the only thing to be aware of is that the <code>pair_style</code> line in each <code>SYSTEM.in</code> LAMMPS input file selects how the MACE model is evaluated: ArcaNN supports <code>pair_style mace</code>, <code>pair_style mliap</code>, and <code>pair_style symmetrix/mace</code> (with the corresponding Kokkos/GPU variants also accepted). Choose the one supported by your LAMMPS build (see <a href="../iter_prerequisites/">Iterative procedure prerequisites</a>); ArcaNN reads it automatically and uses the matching model files prepared during training. Note that converting the trained MACE model(s) into the files LAMMPS needs happens on-demand during <code>prepare</code>, which requires the <code>mace</code>/<code>symmetrix</code> Python package(s) to be importable in the environment you run <code>prepare</code> from — this is a separate requirement from your LAMMPS build itself supporting the pair style.</p>
-<p>Also, unlike DeePMD-kit — where a single LAMMPS run natively evaluates the whole committee of NNPs to get the deviation — MACE/<code>mliap</code>/<code>symmetrix</code> pair styles can only evaluate one model per dynamics run. To still get a committee deviation, ArcaNN runs the dynamics with one model and then automatically appends extra "rerun" passes that replay the resulting trajectory through each of the other trained models. This is handled for you, but it means MACE exploration jobs do noticeably more compute work per trajectory than the LAMMPS run time alone would suggest.</p>
+<p>The exploration phase is driven by the neural network potential you trained, so it uses the architecture you chose with <code>nnp_program</code> (DeePMD-kit or MACE). The commands and phases are the same in both cases. If you train with MACE, the only thing to be aware of is that the <code>pair_style</code> line in each <code>SYSTEM.in</code> LAMMPS input file selects how the MACE model is evaluated: ArcaNN supports <code>pair_style mace</code>, <code>pair_style mliap</code>, <code>pair_style symmetrix/mace</code>, and, for PolarMACE models, <code>pair_style symmetrix/mace/polar</code> (experimental, with the corresponding Kokkos/GPU variants also accepted). Choose the one supported by your LAMMPS build (see <a href="../iter_prerequisites/">Iterative procedure prerequisites</a>); ArcaNN reads it automatically and uses the matching model files prepared during training. Note that converting the trained MACE model(s) into the files LAMMPS needs happens on-demand during <code>prepare</code>, which requires the <code>mace</code>/<code>symmetrix</code> Python package(s) to be importable in the environment you run <code>prepare</code> from — this is a separate requirement from your LAMMPS build itself supporting the pair style.</p>
+<p>Also, unlike DeePMD-kit — where a single LAMMPS run natively evaluates the whole committee of NNPs to get the deviation — MACE/<code>mliap</code>/<code>symmetrix</code> pair styles can only evaluate one model per dynamics run. To still get a committee deviation, ArcaNN runs the dynamics with one model and then automatically appends extra "rerun" passes that replay the resulting trajectory through each of the other trained models. This is handled for you, but it means MACE exploration jobs do noticeably more compute work per trajectory than the LAMMPS run time alone would suggest. Each rerun reuses your <code>pair_style</code>/<code>pair_coeff</code> lines exactly as written (options included, e.g. <code>no_domain_decomposition</code> or the PolarMACE <code>charge</code>/<code>spin</code>/<code>mesh</code> options), with only the model file swapped, so the model files must be given through <code>_R_MODEL_FILES_</code> (and the elements through <code>_R_ATOM_LABELS_</code>) rather than hardcoded; ArcaNN stops with an error otherwise.</p>
 <p>The reruns are bias-free: they only evaluate the MACE model, never PLUMED or thermostat forces. For a fair comparison, ArcaNN therefore records model 1's forces <em>before</em> any fix modifies them. It does this by inserting <code>fix arcann_frc all store/force</code> right before the first <code>fix</code> command of your <code>SYSTEM.in</code>, and dumping that fix's output (instead of the total <code>fx fy fz</code>) to <code>SYSTEM_mace_forces_model1.lammpstrj</code>. As a result, PLUMED biases and stochastic thermostat forces (e.g. Langevin) do not leak into the deviation. Positions and forces are dumped at full precision (<code>%20.15g</code>), because the reruns re-read the positions from the model 1 trajectory. A few practical consequences follow:</p>
 <ul>
 <li>The fix ID <code>arcann_frc</code> is reserved; do not use it in your own input.</li>
 <li>Declare all force-modifying fixes (PLUMED, thermostats, restraints, ...) directly in <code>SYSTEM.in</code>, before the <code>run _R_NUMBER_OF_STEPS_</code> line. ArcaNN only scans that part of the file, so a fix hidden in an <code>include</code>d file and placed before the inserted line would not be excluded.</li>
 </ul>
 <p><strong>MACE currently requires <code>exploration_type: "lammps"</code>.</strong> The <code>sander_emle</code> exploration type described below is only implemented for DeePMD-kit; if <code>nnp_program</code> is <code>"mace"</code> and a system's <code>exploration_type</code> is not <code>"lammps"</code>, ArcaNN stops with an error.</p>
+<p>PolarMACE models are explored with <code>pair_style symmetrix/mace/polar</code>; this is experimental for now, see <a href="#polarmace-experimental">PolarMACE</a>.</p>
 <p>For the first exploration phase we might want to generate only a few candidate configurations to check whether our initial NNP are stable enough to give physically meaningful configurations. We might as well want to use a relatively strict error criterion for candidate selection.
 To change these parameters you can create a <code>input.json</code> file , indicating the values to be updated, and run the <code>prepare</code> phase again. If you want to keep the default values you only need to run the <code>prepare</code> phase once. As for the Initialization and Training steps, this will generate a <code>used_input.json</code> file:</p>
 <pre><code class="language-JSON">{
@@ -1350,6 +1373,28 @@ To change these parameters you can create a <code>input.json</code> file , indic
 <p><strong>Note:</strong> the <code>vmd_path</code> keyword is not needed if <code>vmd</code> is immediately available in our path when executing the <code>extract</code> phase (loaded as a module for example). Similarly, we can remove <code>atomsk_path</code> if <code>atomsk</code> is already in the path.</p>
 <h2 id="lammps-classical-nuclei-simulations">LAMMPS: classical nuclei simulations</h2>
 <p>Once you are satisfied with your exploration parameters (see example below) you can execute the next exploration phases: <code>launch</code> to run MD trajectories with each subsystem  and <code>check</code> (once the <code>Slurm</code> MD jobs are done!). If the <code>check</code> phase is successful, you can move on to the <code>deviate</code> phase, where you can set important parameters for candidate selection. Once again you can modify these keywords by the creation (or modification if you already created one for a previous phase) of a <code>default_input.json</code> file and re-executing the <code>deviate</code> phase. In the <code>extract</code> phase an important choice can be made: whether to include "disturbed" candidates in the training set or not. This is done by changing the <code>disturbed_start_value</code> and <code>disturbed_candidate_value</code> variables from the defaults (0.0) and will include a set of candidates generated by applying a random perturbation to those obtained in the MD trajectories (this will multiply by 2 the number of selected candidates, make sure that the <code>disturbed_start_value</code> that you choose will still give physically meaningful configurations, otherwise you will deteriorate your NNP!). Once you execute this phase a <code>candidates_XXX_SUBSYS.xyz</code> file will be created in each subsystem directory containing the candidate configurations that will be added to the training set (you might want to check that they make sense!). You can also disturb only some atoms in the configuration in which case you will need to write their (zero-based) atomic indices in the <code>disturbed_candidate_indexes</code> variable. The <code>clean</code> phase can be executed to clean up all the temporary files. A <code>control/exploration_XXX.json</code> file will be written recording all the exploration parameters. You can now move on to the labeling phase! (Don't forget to keep your local folder updated so that you can analyze all these results)</p>
+<h2 id="polarmace-experimental">PolarMACE (experimental)</h2>
+<p><strong>Warning: this implementation is experimental.</strong> It relies on symmetrix's <code>symmetrix/mace/polar</code> pair style, which is itself experimental. PolarMACE has been run in LAMMPS with this pair style and only the setup described below (tested by <a href="https://cpcv.chimie.ens.fr/people/ferretti-alfonso">Alfonso Ferretti</a> (ENS)), but ArcaNN's active-learning loop with it has seen little use so far. Check the generated inputs and the first exploration results carefully, and expect the behaviour described below to change in future versions.</p>
+<p>PolarMACE models (e.g. MACE-POLAR-1) can be explored through the experimental <code>symmetrix/mace/polar</code> pair style of <a href="https://github.com/wcwitt/symmetrix/blob/main/pair_symmetrix/README.md#mace-polar-models-experimental">symmetrix</a> (<code>symmetrix/mace/polar/kk</code>/<code>/cuda</code> are accepted too). The other pair styles cannot run them: <code>pair_style mliap</code> fails upstream with <code>KeyError: 'fermi_level'</code> (<a href="https://github.com/ACEsuit/mace/issues/1409">ACEsuit/mace#1409</a>). ArcaNN enforces the match: if a PolarMACE model was detected during <a href="../initialization/">Initialization</a>, every LAMMPS input must use <code>symmetrix/mace/polar</code>, and that pair style is refused for any other model.</p>
+<pre><code>pair_style      symmetrix/mace/polar charge _R_CHARGE_ spin _R_TOTAL_SPIN_
+pair_coeff      * * _R_MODEL_FILES_ _R_ATOM_LABELS_
+</code></pre>
+<p><code>_R_CHARGE_</code> and <code>_R_TOTAL_SPIN_</code> are filled with the total charge and spin multiplicity of the system, so the explored structures match the ones that will be labeled. For each system, ArcaNN takes them, by priority, from:</p>
+<ol>
+<li><code>"systems_charge"</code>/<code>"systems_total_spin"</code> in the exploration <code>input.json</code> (one integer per system, or a single integer for all);</li>
+<li>the previous iteration's labeling (the <code>"systems_charge"</code>/<code>"systems_total_spin"</code> of <a href="../labeling/">Labeling</a>);</li>
+<li>the previous iteration's exploration;</li>
+<li>the defaults, charge <code>0</code> and multiplicity <code>1</code>, with a warning.</li>
+</ol>
+<p>On the first iteration no labeling has been done yet, so set them in the exploration <code>input.json</code> for any charged or open-shell system; the labeling of the same iteration then uses them unless its own input sets <code>"systems_charge"</code>/<code>"systems_total_spin"</code>, so they carry over to the next iterations. The values used are stored in <code>control/exploration_XXX.json</code>. ArcaNN warns when they differ from the previous labeling, when the <code>charge</code>/<code>spin</code> written directly in the <code>pair_style</code> line (instead of the placeholders) differ from them or are LAMMPS variables it cannot check, and when the line has no <code>charge</code>/<code>spin</code> at all (LAMMPS then uses 0 and 1). Swapped placeholders (<code>charge _R_TOTAL_SPIN_</code>) are an error. The <code>pair_style</code> line may be continued over several lines with <code>&amp;</code>.</p>
+<p>A few limits of the pair style itself (see the symmetrix README for details):</p>
+<ul>
+<li>Your LAMMPS must be built with symmetrix and the KSPACE package (<code>-D PKG_KSPACE=on</code>, plus <code>-D FFT_KOKKOS=CUFFT</code> for the GPU style).</li>
+<li>Only periodic cells are supported, and there is no external electric field: the model always runs with a zero field, matching the <code>external_field</code> ArcaNN records at labeling.</li>
+<li>The <code>mesh</code>/<code>order</code>/<code>direct</code> options and, on GPU, <code>grid</code>/<code>float32-mixed</code> can be added to the <code>pair_style</code> line as usual; they are kept in the reruns. <code>float32-mixed</code> only works with MACE-POLAR-1-shaped models.</li>
+<li>Very small cells fall back to direct sums on one MPI process, and are an error with several.</li>
+</ul>
+<p>Converting a PolarMACE model for symmetrix needs <code>mace-torch&gt;=0.3.16</code> and <a href="https://github.com/WillBaldwin0/graph_electrostatics">graph_electrostatics</a> at commit <code>66ef875</code>, which no ArcaNN extra installs (see <a href="../../getting-started/installation/#installing-mace-support">Installing MACE Support</a>). Install them in the environment where the conversion happens: the <code>training compress</code> job, or the environment you run <code>exploration prepare</code> from if you skip <code>compress</code>.</p>
 <h2 id="sanderemle-qmmm-exploration">Sander/EMLE: QM/MM exploration</h2>
 <p>ArcaNN can also drive QM/MM exploration through <a href="https://ambermd.org/">Sander</a> coupled to <a href="https://github.com/chemle/emle-engine">EMLE</a> (<code>exploration_type: "sander_emle"</code>). The <code>prepare</code>, <code>launch</code>, <code>check</code>, <code>deviate</code>, <code>extract</code> and <code>clean</code> phases are run in the same order as for LAMMPS; no <code>select_beads</code>/<code>rerun</code> step is needed. <strong>Available with DeePMD-kit only</strong> (see the MACE note above).</p>
 <p>For each <strong>system</strong> using this mode, place the following in <code>user_files/</code> (in addition to the usual <code>SYSTEM.lmp</code>; see <a href="../iter_prerequisites/">Iterative procedure prerequisites</a>), using templates from <code>examples/user_files/exploration_sander_emle/</code>:</p>
@@ -1555,6 +1600,10 @@ To change these parameters you can create a <code>input.json</code> file , indic
 <tr>
 <td><code>_R_MODEL_FILES_</code></td>
 <td>The NNP model file(s) used by <code>pair_style</code> (LAMMPS; all committee models for DeePMD-kit, or the first model for MACE/<code>mliap</code>/<code>symmetrix</code>, with the other committee members appended afterwards as <code>rerun</code> blocks).</td>
+</tr>
+<tr>
+<td><code>_R_CHARGE_</code> / <code>_R_TOTAL_SPIN_</code></td>
+<td>The total charge and spin multiplicity of the system, for <code>pair_style symmetrix/mace/polar</code> (LAMMPS, PolarMACE only, see <a href="#polarmace-experimental">PolarMACE</a>).</td>
 </tr>
 <tr>
 <td><code>_R_DEVI_OUT_</code></td>

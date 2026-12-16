@@ -1213,14 +1213,14 @@
 <p>Different steps in the workflow are supported by specific programs. For the <strong>training</strong> step you need <strong>one</strong> of the two supported neural network potential programs — the one matching your chosen architecture:</p>
 <p><strong>Neural network potential program (pick one, used in the training step):</strong></p>
 <ul>
-<li><strong>DeePMD-kit</strong>: <code>&gt;= 2.0</code> (supported versions currently include <code>2.0</code>, <code>2.1</code>, <code>2.2</code>, and <code>3.0</code>). Used when <code>nnp_program</code> is set to <code>"deepmd"</code> (the default). Also used in the optional <strong>testing</strong> step.</li>
+<li><strong>DeePMD-kit</strong>: <code>&gt;= 2.0</code> (supported versions currently include <code>2.0</code>, <code>2.1</code>, <code>2.2</code>, <code>3.0</code>, <code>3.1</code>). Used when <code>nnp_program</code> is set to <code>"deepmd"</code> (the default). Also used in the optional <strong>testing</strong> step.</li>
 <li><strong>MACE</strong>: used when <code>nnp_program</code> is set to <code>"mace"</code>. Note that the <strong>testing</strong> step does not yet support MACE, and that MACE exploration currently only works with LAMMPS (not Sander/EMLE; see <a href="../../usage/exploration/">Exploration</a>). MACE itself is <strong>not</strong> a default dependency of ArcaNN: you may additionally install the <code>mace</code> or <code>mace-mliap</code> extra, or symmetrix — see <a href="../installation/#installing-mace-support">Installing MACE Support</a> — matching the <code>pair_style</code> below that your LAMMPS build supports.</li>
 </ul>
 <p><strong>Molecular dynamics and supporting programs (used in the exploration step):</strong></p>
 <ul>
 <li><strong>LAMMPS</strong>: used for classical-nuclei simulations. It must be built with support for the potential you selected:<ul>
 <li>For DeePMD-kit, LAMMPS must be compatible with DeePMD-kit.</li>
-<li>For MACE, LAMMPS must provide a compatible MACE interface. ArcaNN recognizes the <code>mace</code>, <code>mliap</code>, and <code>symmetrix/mace</code> pair styles (Kokkos/GPU variants are also accepted); you choose which one to use in your LAMMPS input file.</li>
+<li>For MACE, LAMMPS must provide a compatible MACE interface. ArcaNN recognizes the <code>mace</code>, <code>mliap</code>, <code>symmetrix/mace</code>, and (for PolarMACE models, experimental) <code>symmetrix/mace/polar</code> pair styles (Kokkos/GPU variants are also accepted); you choose which one to use in your LAMMPS input file.</li>
 </ul>
 </li>
 <li><strong>PLUMED</strong>: for enhanced-sampling/biased simulations. Works with DeePMD-kit and with MACE (LAMMPS exploration). With MACE, the bias is excluded from the committee deviation (see <a href="../../usage/exploration/">Exploration</a>).</li>

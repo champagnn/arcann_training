@@ -634,6 +634,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#deepmd-kit-dpa4-foundation-model-finetuning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeePMD-kit DPA4 foundation model finetuning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deepmd-kit-template-placeholders" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -699,6 +710,17 @@
   
     <nav class="md-nav" aria-label="MACE training">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mace-foundation-model-finetuning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MACE foundation model finetuning
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#mace-template-placeholders" class="md-nav__link">
@@ -1252,6 +1274,17 @@
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
+  <a href="#deepmd-kit-dpa4-foundation-model-finetuning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        DeePMD-kit DPA4 foundation model finetuning
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
   <a href="#deepmd-kit-template-placeholders" class="md-nav__link">
     <span class="md-ellipsis">
       
@@ -1317,6 +1350,17 @@
   
     <nav class="md-nav" aria-label="MACE training">
       <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#mace-foundation-model-finetuning" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        MACE foundation model finetuning
+      
+    </span>
+  </a>
+  
+</li>
         
           <li class="md-nav__item">
   <a href="#mace-template-placeholders" class="md-nav__link">
@@ -1432,9 +1476,10 @@
 <p>You only need the keywords that correspond to the architecture you selected with <code>nnp_program</code> for their architecture-specific effect, but note that <code>"numb_steps"</code> is used by <strong>both</strong>: besides being DeePMD-kit's number of training steps, it also feeds directly into the walltime formula above regardless of <code>nnp_program</code>, so leave it at a sensible value even when training with MACE.</p>
 <p>The fraction of data used for validation is controlled by <code>validation/training_split</code>, which you set during <a href="../initialization/">Initialization</a>. We can then execute all the other phases in order (waiting for <code>Slurm</code> jobs to finish!).</p>
 <h2 id="deepmd-kit-training">DeePMD-kit training</h2>
-<p><code>"deepmd_model_version"</code> selects the DeePMD-kit version to use, given as text (<em>e.g.</em> <code>"2.1"</code>; supported versions are <code>2.0</code>–<code>3.0</code>, anything else aborts). If you leave it out, ArcaNN picks the highest version for which it finds a <code>dptrain_VERSION.json</code> file in <code>user_files/</code>. The DeePMD-kit training itself is configured through <code>"start_lr"</code>, <code>"stop_lr"</code>, <code>"decay_rate"</code>, <code>"decay_steps"</code>, <code>"decay_steps_fixed"</code>, <code>"numb_steps"</code> (the number of training steps), and <code>"numb_test"</code>.</p>
-<p>For <code>"mean_s_per_step"</code>, you normally never need to set it: the <code>0.10</code> s/step default is only used for the very first training (<code>000-training</code>); every later iteration measures the real per-step time from the previous training run and uses that instead.</p>
+<p><code>"deepmd_model_version"</code> selects the DeePMD-kit version to use, given as text (<em>e.g.</em> <code>"2.1"</code>; supported versions are <code>2.0</code>–<code>3.1</code>, anything else aborts). If you leave it out, ArcaNN picks the highest version for which it finds a <code>dptrain_VERSION.json</code> file in <code>user_files/</code>. The DeePMD-kit training itself is configured through <code>"start_lr"</code>, <code>"stop_lr"</code>, <code>"decay_rate"</code>, <code>"decay_steps"</code>, <code>"decay_steps_fixed"</code>, <code>"numb_steps"</code> (the number of training steps), and <code>"numb_test"</code>. Note that for DeepMD versions greater than 3.0, only the PyTorch implementation (--dp) is supported (you're expected to use <code>dp --pt train</code>, <code>dp --pt compress</code> etc..).</p>
 <p>At the end of the step, the <code>increment</code> phase saves the current NNPs into the <code>$WORK_DIR/NNP</code> folder as graph files named <code>graph_[nnp_count]_XXX[_compressed].pb</code>. Also note that the <code>clean</code> phase currently only removes DeePMD-kit artifacts (<code>.pb</code> files and related temporary files) — see <a href="#notes">Notes</a> below.</p>
+<h3 id="deepmd-kit-dpa4-foundation-model-finetuning">DeePMD-kit DPA4 foundation model finetuning</h3>
+<p>Starting with version 3.1, the new DPA4 foundation models from DeePMD-kit can be finetuned. It is possible to perform iterative fine-tuning (i.e. combined with active learning) using ArcaNN. To do this, a few modifications must be made during the training phase. To specify finetuning, you need to edit the <code>job_training_deepmd_slurm</code> file to include at least <code>dp --pt train ${DeepMD_IN_FILE} --finetune ${DeepMD_FOUNDATION_FILE}</code>. A job file example is given in <code>examples/user_files/job_training_deepmd_slurm</code>.</p>
 <h3 id="deepmd-kit-template-placeholders">DeePMD-kit template placeholders</h3>
 <p>Every <code>_R_</code> placeholder below is filled in automatically (by <code>prepare</code>, <code>freeze</code>, or <code>compress</code>, as noted) and must be kept as-is in your job-script templates. The generic <code>Slurm</code> header placeholders (<code>_R_PROJECT_</code>, <code>_R_ALLOC_</code>, <code>_R_PARTITION_</code>, <code>_R_SUBPARTITION_</code>, <code>_R_QOS_</code>, <code>_R_WALLTIME_</code>, <code>_R_EMAIL_</code>) apply here too — see <a href="../../getting-started/hpc_configuration/#common-_r_-placeholders-every-slurm-job-script">HPC Configuration</a> — and are not repeated below. Note that <code>_R_WALLTIME_</code> for <code>freeze</code>/<code>compress</code> is not user-configurable: it is fixed internally to 1 hour for <code>freeze</code> and 65 minutes for <code>compress</code>.</p>
 <h4 id="prepare-job_deepmd_train_archtype_myhpckeywordsh"><code>prepare</code> (<code>job_deepmd_train_ARCHTYPE_myHPCkeyword.sh</code>)</h4>
@@ -1461,6 +1506,10 @@
 <tr>
 <td><code>_R_DEEPMD_OUTPUT_FILE_</code></td>
 <td>Always <code>training.out</code>.</td>
+</tr>
+<tr>
+<td><code>_R_DEEPMD_FONDATION_FILE_</code></td>
+<td><code>dpa4_foundation.pt</code>.</td>
 </tr>
 </tbody>
 </table>
@@ -1528,10 +1577,12 @@
 </table>
 <h2 id="mace-training">MACE training</h2>
 <p><strong>Note on the phases for MACE:</strong> the sequence of phases is the same as for DeePMD-kit, but two of them behave differently: the <code>freeze</code> phase does nothing for MACE (these models do not need freezing — you still run it, and ArcaNN reports that no job was launched; note that on the <em>first</em> run of <code>freeze</code> for a MACE model you may still be prompted to confirm before it marks the phase done, even though no job is actually submitted), and the <code>compress</code> phase prepares the LAMMPS-ready MACE model file(s) rather than compressing a DeePMD-kit graph — this requires the <code>.in</code> LAMMPS input templates to already be present in <code>user_files/</code> so ArcaNN can detect which <code>pair_style</code> to produce files for; if none are found, <code>compress</code> (and <code>check_compress</code>) aborts with an error.</p>
-<p><code>"mace_model_version"</code> selects the MACE version to use (<em>e.g.</em> <code>"0.3.14"</code>, which must match a <code>mace_MACEVERSION.yml</code>/<code>.yaml</code> file in <code>user_files/</code>; supported versions are <code>0.3.x</code>, anything <code>&gt;= 0.4.0</code> or <code>&lt; 0.3.0</code> aborts). If you leave it out, ArcaNN picks the highest available version. <code>"max_num_epochs"</code> sets the maximum number of training epochs (500 by default). Most of the model's behavior is defined inside your <code>mace_MACEVERSION.yml</code> file, but note that ArcaNN always overwrites the <code>energy_key</code>/<code>forces_key</code>/<code>virials_key</code> entries in it to its own <code>REF_energy</code>/<code>REF_forces</code>/<code>REF_virials</code> convention, regardless of what you set there. A <code>foundation_model</code> key is also supported for fine-tuning from a pretrained foundation MACE model.</p>
+<p><code>"mace_model_version"</code> selects the MACE version to use (<em>e.g.</em> <code>"0.3.14"</code>, which must match a <code>mace_MACEVERSION.yml</code>/<code>.yaml</code> file in <code>user_files/</code>; supported versions are <code>0.3.x</code>, anything <code>&gt;= 0.4.0</code> or <code>&lt; 0.3.0</code> aborts). If you leave it out, ArcaNN picks the highest available version. <code>"max_num_epochs"</code> sets the maximum number of training epochs (500 by default). Most of the model's behavior is defined inside your <code>mace_MACEVERSION.yml</code> file, but note that ArcaNN always overwrites the <code>energy_key</code>/<code>forces_key</code>/<code>virials_key</code> entries in it to its own <code>REF_energy</code>/<code>REF_forces</code>/<code>REF_virials</code> convention, regardless of what you set there. </p>
 <p><strong>For <code>"mean_s_per_step"</code>, this automatic measurement currently does not happen for MACE</strong> — the per-step timing is only ever recorded for DeePMD-kit runs, and MACE's is unconditionally recorded as <code>0</code> s/step after every iteration. In practice this means the very first MACE training (<code>000-training</code>) uses the <code>0.10</code> s/step default, but <strong>every MACE training from the second iteration onward gets an auto-computed walltime of 0 hours</strong> unless you override it. If you are training with MACE, always set <code>"job_walltime_train_h"</code> (or a realistic <code>"mean_s_per_step"</code>) explicitly rather than relying on the automatic estimate.</p>
 <p>For MACE, note that the <code>validation/training_split</code> validation subset is itself split in half again internally (one half used as the actual training-time validation set, the other set aside as a held-out test set), so the effective MACE validation fraction is half of what <code>validation/training_split</code> specifies.</p>
 <p>At the end of the step, the <code>increment</code> phase saves the current NNPs into the <code>$WORK_DIR/NNP</code> folder as <code>model_[nnp_count]_XXX.model</code> files, plus (once compressed) the LAMMPS-ready <code>.model-lammps.pt</code>/<code>-mliap_lammps.pt</code>/<code>.model.json</code> files matching your <code>pair_style</code>. Also note that the <code>clean</code> phase does not yet clean up MACE's model files — see <a href="#notes">Notes</a> below.</p>
+<h3 id="mace-foundation-model-finetuning">MACE foundation model finetuning</h3>
+<p>It is also possible to finetune a MACE foundation model at the training step. To do so, you have to specify the keys <code>finetuning: True</code> and <code>foundation_model</code> with the name of the foundation model you want to start with in the <code>mace_MACEVERSION.yml</code>. Additionally, the .model version of the foundation model is expected to be copied to the <code>users_files/</code> directory. The entire Arcann cycle is expected to run identically to that of a MACE model, both from scratch and for finetuning.</p>
 <h3 id="mace-template-placeholders">MACE template placeholders</h3>
 <p>Every <code>_R_</code> placeholder below is filled in automatically (by <code>prepare</code> or <code>compress</code>, as noted) and must be kept as-is in your job-script templates. The generic <code>Slurm</code> header placeholders (<code>_R_PROJECT_</code>, <code>_R_ALLOC_</code>, <code>_R_PARTITION_</code>, <code>_R_SUBPARTITION_</code>, <code>_R_QOS_</code>, <code>_R_WALLTIME_</code>, <code>_R_EMAIL_</code>) apply here too — see <a href="../../getting-started/hpc_configuration/#common-_r_-placeholders-every-slurm-job-script">HPC Configuration</a> — and are not repeated below. Note that <code>_R_WALLTIME_</code> for <code>compress</code> is not user-configurable: it is fixed internally to 65 minutes. There is no MACE <code>freeze</code> template, since that phase does nothing for MACE.</p>
 <h4 id="prepare-job_mace_train_archtype_myhpckeywordsh"><code>prepare</code> (<code>job_mace_train_ARCHTYPE_myHPCkeyword.sh</code>)</h4>

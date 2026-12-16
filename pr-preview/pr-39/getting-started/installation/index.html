@@ -1245,6 +1245,10 @@ pip install &quot;.[mace-mliap]&quot;
 pip install &quot;.[mace]&quot; &quot;symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix&quot;
 </code></pre>
 <p>(For <code>symmetrix</code>, <code>pip</code>'s <code>--config-settings</code> flag can also be passed through if your build needs it.) Each extra pulls in <code>mace-torch</code> plus whatever additional package that <code>pair_style</code> requires. symmetrix is not an extra because it is not published on PyPI, and PyPI does not allow packages to depend on a git repository.</p>
+<p><strong>PolarMACE with <code>pair_style symmetrix/mace/polar</code></strong> (experimental, see <a href="../../usage/exploration/#polarmace-experimental">Exploration</a>) needs two more packages to convert the model, which no extra can install because PyPI does not allow git dependencies:</p>
+<pre><code class="language-bash">pip install &quot;mace-torch&gt;=0.3.16&quot;
+pip install &quot;git+https://github.com/WillBaldwin0/graph_electrostatics@66ef875&quot;
+</code></pre>
 <p><strong>Where you need this installed</strong> depends on how MACE models get converted to their LAMMPS-ready format:</p>
 <ul>
 <li>If you run the <code>training compress</code> phase every iteration (recommended, and the default expectation — see <a href="../../usage/training/">Training</a>), the conversion happens inside the submitted <code>Slurm</code> job, so you <strong>do not</strong> need these extras.</li>
