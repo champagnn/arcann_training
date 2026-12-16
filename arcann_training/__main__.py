@@ -14,6 +14,7 @@ import argparse
 import importlib
 import logging
 import logging.config
+import sys
 from importlib import metadata
 from pathlib import Path
 
@@ -28,7 +29,8 @@ def _package_version() -> str:
         return "unknown"
 
 
-def main():
+def main() -> int:
+    """Run one phase of a step, return the exit code (0 on success, 1 on error)."""
     # Parsing
     parser = argparse.ArgumentParser(description="Deepmd iterative program suite")
     parser.add_argument(
@@ -108,7 +110,7 @@ def main():
         arcann_logger.error(f"Invalid step. Valid steps are: {steps}")
         arcann_logger.error("Aborting...")
         exit_code = 1
-        exit(exit_code)
+        return exit_code
 
     elif phase_name not in valid_phases.get(step_name, []):
         arcann_logger.error(
@@ -116,7 +118,7 @@ def main():
         )
         arcann_logger.error("Aborting...")
         exit_code = 1
-        exit(exit_code)
+        return exit_code
 
     # Launch the module
     else:
@@ -146,8 +148,8 @@ def main():
     arcann_logger.info("-" * 88)
     arcann_logger.info("-" * 88)
 
-    del exit_code, step_name, phase_name
+    return exit_code
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

@@ -25,7 +25,7 @@ In `user_files/` you will store all the files needed for each step. You can find
     - The input files: `[1-2]_SYSNAME_labeling_XXXXX_[cluster].inp`, where `[cluster]` refers to the short string selected for the labeling cluster in the `machine.json`; see [Labeling](labeling.md).
 
 - For the training step, prepare the file that matches the architecture you chose with `nnp_program` during [Initialization](initialization.md):
-    - **If you use DeePMD-kit** (`nnp_program: "deepmd"`), from `training_deepmd/` you need a DeePMD-kit JSON file named `dptrain_VERSION.json`, where `VERSION` is the DeePMD-kit version that you will use (*e.g.*, `2.1`; currently supported versions are `2.0`, `2.1`, `2.2`, and `3.0`).
+    - **If you use DeePMD-kit** (`nnp_program: "deepmd"`), from `training_deepmd/` you need a DeePMD-kit JSON file named `dptrain_VERSION.json`, where `VERSION` is the DeePMD-kit version that you will use (*e.g.*, `2.1`; currently supported versions are `2.0`, `2.1`, `2.2`, `3.0` and `3.1`). If you want to finetune a DPA4 foundation model, you also need to copy this model (`.pt` or `.pt2` file) in the folder.
     - **If you use MACE** (`nnp_program: "mace"`), from `training_mace/` you need a MACE configuration file (in YAML) named `mace_MACEVERSION.yml` or `mace_MACEVERSION.yaml`, where `MACEVERSION` is the MACE version you will use (*e.g.*, `mace_0.3.14.yml`). This file plays the same role for MACE that `dptrain_VERSION.json` plays for DeePMD-kit: it holds the model hyperparameters. If several matching files are present, ArcaNN uses the highest version number by default. If you want to finetune a MACE foundation model, you also need to copy this model (`.model` file) in the folder.
 
 - The SLURM scripts for individual jobs and for job arrays are organised by step in several folders. Prepare your files according to your software choice for each step. You can find them in:
@@ -41,7 +41,7 @@ This file represent the configuration of the **system**, with the number of atom
 
 The order of the atoms in the `LMP` files **must** be identical for every **system** and **must** match the atom-type order defined in your training configuration file — the `"type_map"` keyword of the DeePMD-kit `dptrain_VERSION.json` file, or the corresponding element ordering in the MACE `mace_MACEVERSION.yml` file.
 
-If you train with MACE, note that the `pair_style` line inside each `SYSTEM.in` LAMMPS input file selects how the MACE model is evaluated during exploration. ArcaNN supports `pair_style mace`, `pair_style mliap`, and `pair_style symmetrix/mace` (the corresponding Kokkos/GPU variants are also accepted). Choose the one supported by your LAMMPS build; ArcaNN reads it automatically and prepares the matching model files.
+If you train with MACE, note that the `pair_style` line inside each `SYSTEM.in` LAMMPS input file selects how the MACE model is evaluated during exploration. ArcaNN supports `pair_style mace`, `pair_style mliap`, `pair_style symmetrix/mace`, and, for PolarMACE models, `pair_style symmetrix/mace/polar` (experimental) (the corresponding Kokkos/GPU variants are also accepted). Choose the one supported by your LAMMPS build; ArcaNN reads it automatically and prepares the matching model files.
 
 - A `properties` file must be provided and named `properties.txt`.
 This file will be used by [atomsk](https://atomsk.univ-lille.fr/tutorial_properties.php). In the case you have several **systems** with different chemical composition, the properties file must be the same for all systems to ensure consistent type mapping.
