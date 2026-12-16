@@ -7,6 +7,8 @@
 ---
 
 [![BSD 3-Clause License](https://img.shields.io/github/license/champagnn/arcann_training.svg)](https://github.com/champagnn/arcann_training/blob/main/LICENSE)
+[![PyPI](https://img.shields.io/pypi/v/arcann_training.svg)](https://pypi.org/project/arcann_training/)
+[![Zenodo DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25302371.svg)](https://doi.org/10.5281/zenodo.25302371)
 [![DOI](https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg)](https://doi.org/10.1039/D4DD00209A)
 [![DOI](https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg)](https://doi.org/10.48550/arXiv.2407.07751)
 
@@ -27,12 +29,20 @@ We refer the reader to the [documentation](https://champagnn.github.io/arcann_tr
 
 ## Installation ##
 
-Preferably, install ArcaNN in an exclusive python environment. To install it, follow these instructions:
+Preferably, install ArcaNN in an exclusive python environment (Python >= 3.10). ArcaNN is published on [PyPI](https://pypi.org/project/arcann_training/):
+
+```bash
+pip install arcann_training
+```
+
+This installs the `arcann` command, used to run every step and phase. To install the development version from the repository instead:
 
 ```bash
 git clone https://github.com/champagnn/arcann_training.git
 pip install ./arcann_training
 ```
+
+The example input and job files are not part of the package: get them from the [`examples/`](https://github.com/champagnn/arcann_training/tree/main/examples) folder of the repository.
 
 Automatic conversion of MACE model files during `exploration prepare` requires the following extra packages. Model conversion can also be done using `training compress` phase through a submitted job, not requiring the installation of extra packages.
 
@@ -43,14 +53,16 @@ Automatic conversion of MACE model files during `exploration prepare` requires t
 These can be installed following the instructions of each package, or using the optional dependencies of ArcaNN:
 
 ```bash
-pip install ./arcann_training[mace] # To install mace-torch
-pip install ./arcann_training[mace-mliap] # To install mace-torch and cuequivariance-torch
+pip install "arcann_training[mace]" # To install mace-torch
+pip install "arcann_training[mace-mliap]" # To install mace-torch and cuequivariance-torch
 ```
+
+(From a clone of the repository, use `./arcann_training[mace]` instead of `arcann_training[mace]`.)
 
 symmetrix is not published on PyPI, so it is not an optional dependency of ArcaNN; install it from its repository together with the `mace` extra:
 
 ```bash
-pip install ./arcann_training[mace] "symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"
+pip install "arcann_training[mace]" "symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"
 ```
 
 In the case of symmetrix, `--config-settings` can also be passed.
@@ -79,7 +91,7 @@ The `initialization start` phase sets up the NNP software that will be used, by 
 `data_format` sets the format of the dataset, it has to possible values `extxyz`  and `set.000`. Change of `validation/training_split` should also be done in this file. With the file created and the python environment with ArcaNN activated, run:
 
 ```bash
-python -m arcann_training initialization start
+arcann initialization start
 ```
 
 ### Training ###
@@ -96,7 +108,7 @@ Use the [example scripts](https://github.com/champagnn/arcann_training/tree/main
 With this file you can run:
 
 ```bash
-python -m arcann_training training prepare
+arcann training prepare
 ```
 
 The order of the steps for the `training` phase for MACE is:
@@ -139,7 +151,7 @@ flowchart LR
 After an active learning iteration is done and you want to move to the next one, you should run:
 
 ```bash
-python -m arcann_training training increment
+arcann training increment
 ```
 
 ## License ##
@@ -148,9 +160,12 @@ Distributed under the BSD 3-Clause License. Copyright © 2022-2026 ENS-PSL, CNRS
 
 ## How to cite ##
 
-If you use this code, please cite the following publication:
+If you use ArcaNN, please cite both the software and the publication:
 
-David, R.; de la Puente, M.; Gomez, A.; Anton, O.; Stirnemann, G.; Laage, D. ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials. Digital Discovery, 2024, DOI: [10.1039/D4DD00209A](https://doi.org/10.1039/D4DD00209A).
+- **Software:** David, R.; Mancio, E. F. D.; Kretz, M.; de la Puente, M.; Gomez, A.; Anton, O.; Bartlett, E. R.; Thompson, W. H.; Coutinho, K.; Stirnemann, G.; Laage, D. ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials (software). Zenodo. DOI: [10.5281/zenodo.25302371](https://doi.org/10.5281/zenodo.25302371).
+- **Publication:** David, R.; de la Puente, M.; Gomez, A.; Anton, O.; Stirnemann, G.; Laage, D. ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials. Digital Discovery, 2024, DOI: [10.1039/D4DD00209A](https://doi.org/10.1039/D4DD00209A).
+
+The software DOI always resolves to the latest release. To cite the exact version you used, take its version DOI from the [Zenodo record](https://doi.org/10.5281/zenodo.25302371). GitHub's "Cite this repository" button (from [`CITATION.cff`](https://github.com/champagnn/arcann_training/blob/main/CITATION.cff)) gives the software citation in APA and BibTeX.
 
 ## Fundings & HPC Allocations ##
 

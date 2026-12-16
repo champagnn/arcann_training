@@ -17,7 +17,7 @@ This step is not mandatory: if you run ArcaNN directly on the HPC machine (rathe
 Now go to the empty `000-training` folder created by the script execute the `prepare` phase:
 
 ```bash
-python -m arcann_training training prepare
+arcann training prepare
 ```
 
 This will create three folders `1/`, `2/` and `3/` and a copy of your `data/` folder, as well as a `default_input.json` file containing the default training parameters. If you want to modify some of the default values you can create an `input.json` file from the `default_input.json` file. A typical example looks like this:

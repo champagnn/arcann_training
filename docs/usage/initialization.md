@@ -3,7 +3,7 @@
 Now that you have decided the subsystems that you want to train your NNP on and prepared all the required files you can initialize the ArcaNN procedure by running (from the $WORK_DIR folder):
 
 ```bash
-python -m arcann_training initialization start
+arcann initialization start
 ```
 
 Now it should have generated your first `000-training` directory. In `$WORK_DIR` you will also find a `default_input.json` file that looks like this:
@@ -42,7 +42,7 @@ The `initialization` step has a second, optional phase called `transition`. Its 
 The two programs store data differently: DeePMD-kit uses the `set.000` (`.npy`) format, while MACE uses the `extxyz` format. If your `data/` folder already contains data sets in one format (for example from a previous DeePMD-kit campaign) and you now want to train with the other program, run:
 
 ```bash
-python -m arcann_training initialization transition
+arcann initialization transition
 ```
 
 ArcaNN will detect the format currently present in your `data/` folder and convert every data set to the format required by the `nnp_program` you have selected. Your data folder must contain only one format at a time; if both are present, the phase will stop and ask you to keep only one. You would typically run this phase right after changing `nnp_program` (and `data_format`) in your initialization input.
