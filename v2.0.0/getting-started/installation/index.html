@@ -408,6 +408,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Installation on Machines with Internet Access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#installing-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing from Source
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1147,6 +1164,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Installation on Machines with Internet Access">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#installing-from-source" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Installing from Source
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -1193,16 +1227,7 @@
 
 <h1 id="arcann-installation-guide">ArcaNN Installation Guide</h1>
 <h2 id="installation-on-machines-with-internet-access">Installation on Machines with Internet Access</h2>
-<p>ArcaNN is a standard Python package: its dependencies (<code>ase</code>, <code>numpy</code>, <code>pyyaml</code>, ...) are declared in <code>pyproject.toml</code> and installed automatically by <code>pip</code>, so no separate Conda environment file is needed. To install it, follow these steps:</p>
-<ul>
-<li><strong>Clone or Download the Repository:</strong></li>
-</ul>
-<p>Use the green <code>Code</code> button on the <a href="https://github.com/champagnn/arcann_training">repository</a>'s main page to either clone or download the repository.
-While it's recommended to keep a local copy of this repository on any computer that will be used for preparing, running, or analyzing the iterative training process, this is not mandatory.</p>
-<ul>
-<li><strong>Navigate to the Repository Folder:</strong></li>
-</ul>
-<p>After downloading or cloning, navigate to the main folder of the repository.</p>
+<p>ArcaNN is published on <a href="https://pypi.org/project/arcann_training/">PyPI</a> as a standard Python package: its dependencies (<code>ase</code>, <code>numpy</code>, <code>pyyaml</code>, ...) are installed automatically by <code>pip</code>, so no separate Conda environment file is needed.</p>
 <ul>
 <li><strong>(Recommended) Create an Isolated Python Environment:</strong></li>
 </ul>
@@ -1210,40 +1235,44 @@ While it's recommended to keep a local copy of this repository on any computer t
 <pre><code class="language-bash">conda create --name &lt;ENVNAME&gt; python=3.10
 conda activate &lt;ENVNAME&gt;
 </code></pre>
-<p>(If you're developing ArcaNN itself rather than just running it, see <a href="../../contributions/contributions/">Contributions</a> for the <code>uv</code>-based setup used in CI instead.)</p>
 <ul>
 <li><strong>Install the Package:</strong></li>
 </ul>
-<pre><code class="language-bash">pip install .
+<pre><code class="language-bash">pip install arcann_training
 </code></pre>
-<p>This resolves and installs all required dependencies automatically.</p>
+<p>This resolves and installs all required dependencies automatically, and puts the <code>arcann</code> command on your <code>PATH</code>. All the examples in this documentation use it.</p>
 <ul>
 <li><strong>Verify the Installation:</strong>
-To ensure that <code>ArcaNN</code> has been installed correctly, run the following command:</li>
+To ensure that <code>ArcaNN</code> has been installed correctly, run the following commands:</li>
 </ul>
-<pre><code class="language-bash">python -m arcann_training --help
+<pre><code class="language-bash">arcann --version
+arcann --help
 </code></pre>
-<p>This command should display the basic usage message of the code.</p>
-<p><strong>Note:</strong> installing the package also puts an <code>arcann</code> command on your <code>PATH</code>, which is a shorthand for <code>python -m arcann_training</code> (<em>e.g.</em> <code>arcann --help</code>, <code>arcann initialization start</code>). The two are strictly equivalent; this guide uses <code>python -m arcann_training</code> throughout, but you can substitute <code>arcann</code> in any example.</p>
+<p>The first prints the installed version, the second the basic usage message of the code.</p>
 <ul>
-<li><strong>Optional:</strong>
-If you wish, you can delete the repository folder after installation is complete.</li>
+<li><strong>Get the Example Files:</strong></li>
 </ul>
-<p><strong>Note:</strong> Alternatively, you can install the program in "editable" mode with:</p>
+<p>The template input files and <code>Slurm</code> job scripts (see <a href="../../#github-repository-structure">GitHub Repository Structure</a>) are not part of the package. Download them from the <a href="https://github.com/champagnn/arcann_training/tree/main/examples"><code>examples/</code></a> folder of the <a href="https://github.com/champagnn/arcann_training">repository</a> (or from the source archive of a release on GitHub or <a href="https://doi.org/10.5281/zenodo.25302371">Zenodo</a>). It is recommended to keep them on any computer used for preparing, running, or analyzing the iterative training process.</p>
+<h3 id="installing-from-source">Installing from Source</h3>
+<p>To install the development version, or a modified copy of the code, clone or download the <a href="https://github.com/champagnn/arcann_training">repository</a> (green <code>Code</code> button), navigate to its main folder and run:</p>
+<pre><code class="language-bash">pip install .
+</code></pre>
+<p>You can also install it in "editable" mode:</p>
 <pre><code class="language-bash">pip install -e .
 </code></pre>
-<p>This method allows any modifications to the source files to take effect immediately during program execution. It is only recommended if you plan to modify the source files and requires you to keep the repository folder on your machine.</p>
+<p>This method allows any modifications to the source files to take effect immediately during program execution. It is only recommended if you plan to modify the source files and requires you to keep the repository folder on your machine. If you're developing ArcaNN itself rather than just running it, see <a href="../../contributions/contributions/">Contributions</a> for the <code>uv</code>-based setup used in CI instead.</p>
 <h2 id="installing-mace-support">Installing MACE Support</h2>
 <p>The base install above install the basics for what DeePMD-kit and MACE needs. There are optional MACE extras: whether you need them at all, and in which environment, depends on how MACE models get converted to their LAMMPS-ready format (see below). If you plan to set <code>nnp_program</code> to <code>"mace"</code> (see <a href="../../usage/initialization/">Initialization</a>) and do end up needing them, install the extra dependencies that match the LAMMPS <code>pair_style</code> you will use for exploration (see <a href="../requirements/">Requirements</a>) with one of:</p>
 <pre><code class="language-bash"># pair_style mace
-pip install &quot;.[mace]&quot;
+pip install &quot;arcann_training[mace]&quot;
 
 # pair_style mliap (adds cuequivariance-torch)
-pip install &quot;.[mace-mliap]&quot;
+pip install &quot;arcann_training[mace-mliap]&quot;
 
 # pair_style symmetrix/mace (symmetrix is not on PyPI: installed from its repository)
-pip install &quot;.[mace]&quot; &quot;symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix&quot;
+pip install &quot;arcann_training[mace]&quot; &quot;symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix&quot;
 </code></pre>
+<p>(If you installed from source, use <code>".[mace]"</code> or <code>".[mace-mliap]"</code> from the repository folder instead.)</p>
 <p>(For <code>symmetrix</code>, <code>pip</code>'s <code>--config-settings</code> flag can also be passed through if your build needs it.) Each extra pulls in <code>mace-torch</code> plus whatever additional package that <code>pair_style</code> requires. symmetrix is not an extra because it is not published on PyPI, and PyPI does not allow packages to depend on a git repository.</p>
 <p><strong>PolarMACE with <code>pair_style symmetrix/mace/polar</code></strong> (experimental, see <a href="../../usage/exploration/#polarmace-experimental">Exploration</a>) needs two more packages to convert the model, which no extra can install because PyPI does not allow git dependencies:</p>
 <pre><code class="language-bash">pip install &quot;mace-torch&gt;=0.3.16&quot;
@@ -1255,26 +1284,27 @@ pip install &quot;git+https://github.com/WillBaldwin0/graph_electrostatics@66ef8
 <li>If you skip <code>training compress</code>, the conversion happens wherever you run <code>exploration prepare</code>, for which you <strong>do need</strong> to have the matching extra installed. ArcaNN will otherwise warn you and ask you to run <code>training compress</code> instead.</li>
 </ul>
 <h2 id="installation-on-machines-without-internet-access">Installation on Machines without Internet Access</h2>
-<p>If your machine does not have access to the internet, download ArcaNN's dependencies on a machine that does, then transfer them over. Since dependencies are declared in <code>pyproject.toml</code>, <code>pip download</code> handles this without any extra tooling:</p>
+<p>If your machine does not have access to the internet, download ArcaNN and its dependencies on a machine that does, then transfer them over:</p>
 <ul>
-<li><strong>Download the Repository and the Packages it Needs:</strong></li>
+<li><strong>Download the Packages:</strong></li>
 </ul>
-<p>On a machine with internet access, download the <code>ArcaNN</code> repository, then download the wheels for ArcaNN and all its dependencies into a local folder (append <code>[mace]</code> or <code>[mace-mliap]</code> to <code>./arcann_training</code> below if you also need <a href="#installing-mace-support">MACE support</a>; for symmetrix, also add <code>"symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"</code> to the command, which downloads its source to build on the offline machine):</p>
-<pre><code class="language-bash">pip download ./arcann_training -d arcann_offline_packages
+<p>On a machine with internet access, download the wheels for ArcaNN and all its dependencies into a local folder (use <code>"arcann_training[mace]"</code> or <code>"arcann_training[mace-mliap]"</code> if you also need <a href="#installing-mace-support">MACE support</a>; for symmetrix, also add <code>"symmetrix @ git+https://github.com/wcwitt/symmetrix.git@main#subdirectory=symmetrix"</code> to the command, which downloads its source to build on the offline machine):</p>
+<pre><code class="language-bash">pip download arcann_training -d arcann_offline_packages
 </code></pre>
+<p><code>pip download</code> picks the wheels for the machine it runs on: run it with the same Python version and operating system as the offline machine (or pass <code>--python-version</code> and <code>--platform</code>).</p>
 <ul>
 <li><strong>Transfer Files to the Offline Machine:</strong></li>
 </ul>
-<p>Use rsync to transfer the downloaded packages and the ArcaNN repository to your offline machine:</p>
+<p>Use rsync to transfer the downloaded packages, and the <a href="#installation-on-machines-with-internet-access">example files</a> you need, to your offline machine:</p>
 <pre><code class="language-bash">rsync -rvu arcann_offline_packages USER@WORKMACHINE:/PATH/TO/INSTALLATION/FOLDER/.
-rsync -rvu arcann_training USER@WORKMACHINE:/PATH/TO/INSTALLATION/FOLDER/.
 </code></pre>
 <ul>
 <li><strong>Install ArcaNN on the Offline Machine:</strong></li>
 </ul>
 <p>On your offline machine, install ArcaNN and its dependencies directly from the downloaded folder, without contacting any package index:</p>
-<pre><code class="language-bash">pip install --no-index --find-links=/PATH/TO/INSTALLATION/FOLDER/arcann_offline_packages ./arcann_training
+<pre><code class="language-bash">pip install --no-index --find-links=/PATH/TO/INSTALLATION/FOLDER/arcann_offline_packages arcann_training
 </code></pre>
+<p>To install a copy of the repository instead (for example a modified one), run <code>pip download ./arcann_training -d arcann_offline_packages</code> on the online machine, transfer the repository folder too, and install it with <code>pip install --no-index --find-links=/PATH/TO/INSTALLATION/FOLDER/arcann_offline_packages ./arcann_training</code>.</p>
 
 
 

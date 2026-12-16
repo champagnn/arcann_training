@@ -1193,6 +1193,8 @@
 
 <hr />
 <p><a href="https://github.com/champagnn/arcann_training/blob/main/LICENSE"><img alt="BSD 3-Clause License" src="https://img.shields.io/github/license/champagnn/arcann_training.svg" /></a>
+<a href="https://pypi.org/project/arcann_training/"><img alt="PyPI" src="https://img.shields.io/pypi/v/arcann_training.svg" /></a>
+<a href="https://doi.org/10.5281/zenodo.25302371"><img alt="Zenodo DOI" src="https://zenodo.org/badge/DOI/10.5281/zenodo.25302371.svg" /></a>
 <a href="https://doi.org/10.1039/D4DD00209A"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.1039%2FD4DD00209A-004976.svg" /></a>
 <a href="https://doi.org/10.48550/arXiv.2407.07751"><img alt="DOI" src="https://img.shields.io/badge/DOI-10.48550%2FarXiv.2407.07751-b31b1b.svg" /></a></p>
 <p><a href="https://github.com/champagnn/arcann_training/actions/workflows/unittests_matrix.yml"><img alt="Unit Tests" src="https://github.com/champagnn/arcann_training/actions/workflows/unittests_matrix.yml/badge.svg?branch=main" /></a>
@@ -1242,7 +1244,7 @@ We adopt their naming scheme for the steps in the iterative procedure. Each iter
 <p>You will find in our <a href="https://github.com/champagnn/arcann_training">GitHub repository</a> everything you need to set up the ArcaNN software, as well as example files that you can use as an example. The repository contains several folders:</p>
 <ul>
 <li>The <code>tools/</code> folder contains helper scripts and files.</li>
-<li>The <code>arcann_training/</code> folder contains the <code>ArcaNN Training</code> code. <strong>We strongly advise against modifying its contents</strong>. See <a href="getting-started/installation/">ArcaNN Installation Guide</a> for the installation.</li>
+<li>The <code>arcann_training/</code> folder contains the <code>ArcaNN Training</code> code. <strong>We strongly advise against modifying its contents</strong>. ArcaNN itself is installed from PyPI (see <a href="getting-started/installation/">ArcaNN Installation Guide</a>); the repository is needed only for the example files or to install from source.</li>
 <li>The <code>examples/</code> folder contains template files to set up the iterative training procedure for your system. Within this folder you can find:<ul>
 <li>The <code>inputs/</code> folder with five JSON files, one per <code>step</code>.
 These files contain all the keywords used to control each step of an iteration (namely <strong>initialization</strong>, <strong>exploration</strong>, <strong>labeling</strong>, <strong>training</strong> and optionally <strong>test</strong>), including their type and the default values taken by the code if a keyword isn't provided by the user.
