@@ -73,7 +73,7 @@ python -m arcann_training exploration prepare -v 1 -i input_strict.json
 
 | Phase | Description |
 | --- | --- |
-| `prepare` | Prepares folders and files for training the user-defined number of independent NNPs to be used in the next iteration. |
+| `prepare` | Prepares folders and files for training or finetuning the user-defined number of independent NNPs to be used in the next iteration. |
 | `launch` | Submits the training calculations to the cluster. With DeePMD-kit this uses `dp train`; with MACE it uses the MACE training program. |
 | `check` | Verifies whether the training has completed successfully. If any training ended abruptly, it needs to be resubmitted manually to ensure the training finishes correctly. |
 | `freeze` | (DeePMD-kit) Freezes the NN parameters into a binary file (`.pb` extension for the TensorFlow back-end) usable with LAMMPS and Python, via `dp freeze`. **With MACE this phase does nothing** — MACE models do not require freezing — but you still run it so the workflow stays consistent; ArcaNN simply reports that no job was needed. |
