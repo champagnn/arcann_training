@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2026/03/27
-# Last modified: 2026/03/27
 # Project/Account
 #SBATCH --account=_R_PROJECT_@_R_ALLOC_
 # QoS/Partition/SubPartition

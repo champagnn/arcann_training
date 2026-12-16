@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2023/09/04
-Last modified: 2024/05/15
 
 Test cases for the plumed module.
 

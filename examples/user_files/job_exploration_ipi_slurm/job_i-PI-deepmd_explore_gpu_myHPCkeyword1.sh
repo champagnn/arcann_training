@@ -5,9 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2022/01/01
-# Last modified: 2024/05/15
-#----------------------------------------------
 # You must keep the _R_VARIABLES_ in the file.
 # You must keep the name file as job_i-PI-deepmd_explore_ARCHTYPE_myHPCkeyword.sh.
 #----------------------------------------------

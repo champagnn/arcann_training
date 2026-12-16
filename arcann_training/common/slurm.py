@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2022/01/01
-Last modified: 2024/05/15
 
 The slurm module provides functions to manipulate SLURM data (as list of strings).
 

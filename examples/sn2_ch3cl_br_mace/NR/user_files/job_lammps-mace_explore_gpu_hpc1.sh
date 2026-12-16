@@ -5,9 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2026/02/25
-# Last modified: 2026/11/19
-#----------------------------------------------
 # You must keep the _R_VARIABLES_ in the file.
 # You must keep the name file as job_lammps-mace_explore_ARCHTYPE_myHPCkeyword.sh.
 #----------------------------------------------

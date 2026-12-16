@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2024/03/01
-Last modified: 2024/08/29
 """
 
 # TODO: Homogenize the docstrings for this module

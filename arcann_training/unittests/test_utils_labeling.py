@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2026/08/31
-Last modified: 2026/08/31
 
 Test cases for the (labeling) utils module, focused on the PolarMACE-specific
 'systems_charge' / 'systems_total_spin' per-system fields.

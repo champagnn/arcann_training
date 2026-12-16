@@ -5,8 +5,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-Created: 2026/08/31
-Last modified: 2026/08/31
 
 Test cases for the PolarMACE-specific fields (charge, total_spin, external_field,
 elec_temp, REF_charges) of the (common) dataset module.

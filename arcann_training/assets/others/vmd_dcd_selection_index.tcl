@@ -4,8 +4,6 @@
 #                                                                                                    #
 #   SPDX-License-Identifier: BSD-3-Clause                                                            #
 #----------------------------------------------------------------------------------------------------#
-# Created: 2022/01/01
-# Last modified: 2024/05/15
 
 # Load PDB file and clear all existing animations
 mol new _R_PDB_FILE_
