@@ -20,7 +20,7 @@ authors = [
     {name = "Damien Laage"},
 ]
 readme = "README.md"
-license = "AGPL-3.0-only"
+license = "BSD-3-Clause"
 requires-python = ">=3.10"
 dependencies = [
     "ase>=3.27.0",

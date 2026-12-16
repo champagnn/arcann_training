@@ -8,7 +8,7 @@ message: >-
 type: software
 title: "ArcaNN: automated enhanced sampling generation of training sets for chemically reactive machine learning interatomic potentials"
 version: 1.0.0
-license: AGPL-3.0-only
+license: BSD-3-Clause
 repository-code: "https://github.com/champagnn/arcann_training"
 url: "https://champagnn.github.io/arcann_training/"
 abstract: >-
